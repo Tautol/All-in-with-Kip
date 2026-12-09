@@ -1,11 +1,7 @@
 ALL IN WITH KIP - CREDITS
 
-Game: [your name / handle here]. Built with three.js (MIT) and Vite (MIT).
-
-3D characters (CC0) by Quaternius - https://quaternius.com
-  Casual Character, Animated Woman (x2), Hoodie Character, Business Man, Worker,
-  Beach Character, Punk, Farmer, Enemy Large - via https://poly.pizza
-  (recoloured and trimmed for this game)
+Game: [your name / handle here]. Built with Vite (MIT).
+Character portraits, table and cards drawn in code for this game.
 
 Sound effects and music (CC0):
   Casino Audio and 85 Short Music Jingles - Kenney (https://kenney.nl)
