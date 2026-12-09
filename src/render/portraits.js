@@ -5,7 +5,7 @@
 // Pure string functions: no DOM needed, so the style board can be generated from the same code.
 import { CAST, REG_LOOKS, regularLook } from './cast.js';
 
-export const ART_STYLES = { ink: 'Ink & Lamplight', tarot: 'Tarot Card', toon: 'Rubber Toon' };
+export const ART_STYLES = { paint: 'Painted', ink: 'Ink & Lamplight', tarot: 'Tarot Card', toon: 'Rubber Toon' };
 const STYLE = {
   ink: { line: '#1a120c', lw: 2.2, shade: .58, sat: .85, warm: .08, rim: null, blur: 0, eyeHi: false },
   tarot: { line: '#3a2414', lw: 1.3, shade: .66, sat: .55, warm: .22, rim: null, blur: 2.2, eyeHi: false },
@@ -294,7 +294,10 @@ export function lookFor(key, chars) {
   return regularLook(ch?.name || key, ch?.color);
 }
 const cache = new Map();
+// Painted portraits (DreamShaper 8 over the ink drawings, made on Adam's Mac) live in public/assets/portraits/painted/.
+export const paintSlug = (key, chars) => CAST[key] ? key : (chars?.[key]?.name || key).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 export function portraitURL(key, chars, styleKey = 'ink') {
+  if (styleKey === 'paint') return `${import.meta.env?.BASE_URL ?? './'}assets/portraits/painted/${paintSlug(key, chars)}.webp`;
   const k = key + '|' + styleKey + '|' + (chars?.[key]?.name || ''); if (!cache.has(k)) cache.set(k, svgURL(portraitSVG(lookFor(key, chars), styleKey)));
   return cache.get(k);
 }

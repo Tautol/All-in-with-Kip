@@ -16,7 +16,7 @@ const ROOM = { backroom: 'backroom', tavern: 'tavern', freeroll: 'tavern', river
 const hex = n => typeof n === 'number' ? '#' + n.toString(16).padStart(6, '0') : n;
 const canvasURL = c => c.toDataURL('image/png');
 
-export function artStyle() { try { return localStorage.getItem('kip-art-style') || 'ink'; } catch { return 'ink'; } }
+export function artStyle() { try { return localStorage.getItem('kip-art-style') || 'paint'; } catch { return 'paint'; } }
 
 class Card {
   constructor(el) { this.el = el; this.userData = {}; this._v = false; }
@@ -69,10 +69,16 @@ export class TableView {
     const st = this.seats[i]; st.key = look ? key : null;
     st.el.classList.toggle('hidden', !look); if (!look) return;
     st.el.style.setProperty('--c', CHARS[key]?.color || '#888');
-    st.el.querySelector('i').style.backgroundImage = `url(${portraitURL(key, CHARS, this.style)})`;
+    st.el.querySelector('i').style.backgroundImage = this.bg(key, this.style);
   }
   setTurn(i) { if (i === this.highlight) return; this.highlight = i; this.seats.forEach((s, j) => s.el.classList.toggle('turn', j === i)); }
-  async portrait(key) { return portraitURL(key, CHARS, this.style); }
+  // Painted art falls back to the ink drawing underneath (CSS layers) when a painting is missing.
+  bg(key, style) { const u = portraitURL(key, CHARS, style); return style === 'paint' ? `url(${u}), url(${portraitURL(key, CHARS, 'ink')})` : `url(${u})`; }
+  async portrait(key) {
+    if (this.style !== 'paint') return portraitURL(key, CHARS, this.style);
+    const u = portraitURL(key, CHARS, 'paint'); const ok = await new Promise(r => { const im = new Image(); im.onload = () => r(true); im.onerror = () => r(false); im.src = u; });
+    return ok ? u : portraitURL(key, CHARS, 'ink');
+  }
   // ---- cards ----
   clearCards() { for (const c of this.pool) c.visible = false; this.cards = []; }
   face(c, id, mat) {
@@ -119,7 +125,7 @@ export class TableView {
     b.innerHTML = '<span>Art</span>' + Object.entries(ART_STYLES).map(([k, n]) => `<button class="small${k === this.style ? ' on' : ''}" data-s="${k}">${n}</button>`).join('');
     b.onclick = e => { const s = e.target.dataset?.s; if (!s) return; this.style = s; try { localStorage.setItem('kip-art-style', s); } catch {}
       b.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.s === s));
-      this.seats.forEach((st, i) => st.key && st.el.querySelector('i').style.setProperty('background-image', `url(${portraitURL(st.key, CHARS, s)})`));
+      this.seats.forEach(st => st.key && (st.el.querySelector('i').style.backgroundImage = this.bg(st.key, s)));
       document.body.dataset.art = s; this.onStyle?.(s); };
     document.body.dataset.art = this.style; document.body.appendChild(b);
   }
