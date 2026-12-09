@@ -65,7 +65,7 @@ function body(S, c, p) {
   if (t === 'uniform') {
     o += flat(S, `M${cx - 26},${top} L${cx - 6},${top + 26} L${cx - 2},${top + 2}Z`, mul(col, 1.15)) + flat(S, `M${cx + 26},${top} L${cx + 6},${top + 26} L${cx + 2},${top + 2}Z`, mul(col, 1.15));
     o += `<rect x="${cx + 18}" y="${top + 26}" width="40" height="16" rx="3" fill="${grade('#eeeae0', S)}" stroke="${S.line}" stroke-width="${S.lw * .6}"/><text x="${cx + 38}" y="${top + 38}" font-family="Georgia,serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#a3242a">${p.patch || 'DALE'}</text>`;
-    o += ink(S, `M${cx},${top + 26} L${cx},214`, .7) + ink(S, `M${cx - 50},${top + 34} l20,0 l0,14 l-20,0Z`, .7);
+    o += ink(S, `M${cx},${top + 26} L${cx},214`, .7) + ink(S, `M${cx - 50},${top + 34} l20,0 l0,14 l-20,0Z`, .7) + `<rect x="${cx - 46}" y="${top + 24}" width="3" height="12" fill="${grade('#c23b3b', S)}"/><rect x="${cx - 40}" y="${top + 26}" width="3" height="10" fill="${grade('#2f6fd6', S)}"/>`;
   }
   if (t === 'suit' || t === 'tux') {
     o += flat(S, `M${cx - 24},${top} L${cx},${top + 54} L${cx + 24},${top}Z`, col2);
@@ -199,6 +199,12 @@ function extras(S, c, p, layer) {
   const has = k => x.includes(k);
   if (layer === 'back') {
     if (has('antennae')) for (const s of [-1, 1]) o += ink(S, `M${cx + s * 14},${cy - h + 4} Q${cx + s * 26},${cy - h - 26} ${cx + s * 34},${cy - h - 30}`, 1.2) + `<circle cx="${cx + s * 34}" cy="${cy - h - 30}" r="6" fill="${grade('#ffe36e', S)}" stroke="${S.line}" stroke-width="${S.lw * .7}"/>`;
+    if (has('mop')) { // mop resting on the right shoulder, head up behind it
+      const hx = cx + 66, hy = 46;
+      o += `<path d="M${cx + 22},214 L${hx},${hy}" stroke="${S.line}" stroke-width="${7 + S.lw}" stroke-linecap="round"/><path d="M${cx + 22},214 L${hx},${hy}" stroke="${grade('#b08a5a', S)}" stroke-width="7" stroke-linecap="round"/>`;
+      o += lit(S, `M${hx - 18},${hy + 4} Q${hx},${hy - 14} ${hx + 18},${hy + 2} L${hx + 24},${hy + 40} Q${hx + 16},${hy + 34} ${hx + 10},${hy + 42} Q${hx + 4},${hy + 32} ${hx - 4},${hy + 40} Q${hx - 10},${hy + 30} ${hx - 18},${hy + 38} Q${hx - 24},${hy + 28} ${hx - 28},${hy + 34}Z`, '#c8c0a8', { dx: 3, dy: 3 });
+      o += ink(S, `M${hx - 14},${hy + 8} L${hx - 18},${hy + 30} M${hx - 4},${hy + 6} L${hx - 6},${hy + 34} M${hx + 6},${hy + 6} L${hx + 6},${hy + 36} M${hx + 15},${hy + 8} L${hx + 18},${hy + 32}`, .5);
+    }
     if (has('earsBig')) for (const s of [-1, 1]) o += lit(S, `M${cx + s * (w - 4)},${cy - 6} Q${cx + s * (w + 30)},${cy - 30} ${cx + s * (w + 22)},${cy + 6} Q${cx + s * (w + 10)},${cy + 18} ${cx + s * (w - 4)},${cy + 10}Z`, p.skin, { dx: s * 3, dy: 3 });
     return o;
   }

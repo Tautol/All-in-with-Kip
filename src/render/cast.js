@@ -8,7 +8,7 @@ export const CAST = {
   dale: { color: '#c9b79c', bg: '#5a6a7a', skin: SK.pale, w: 37, h: 52, jaw: .72, chin: .22, neckW: .36, shoulders: 60,
     hair: 'messy', hairColor: HAIR.black, hat: 'cap', hatColor: '#2c3a52', hatLogo: 'PINEWOOD', hatLogoColor: '#c9b79c',
     eyes: 'tired', bloodshot: true, bags: true, eyeSize: 1.15, eyeY: .12, iris: '#5a4a3a', brow: -.9, browT: .9, nose: 'long', mouth: 'frown', mouthW: 9,
-    facial: ['stubble'], clothes: { type: 'uniform', color: '#46607a' }, patch: 'DALE' },
+    facial: ['stubble'], clothes: { type: 'uniform', color: '#8c8f88' }, patch: 'DALE', extras: ['mop'] },
   // Kip: an alien in the world's worst disguise. Antennae, huge eyes, a sticker name tag.
   kip: { color: '#5dffa8', bg: '#2a8a5a', skin: SK.green, w: 54, h: 50, jaw: .9, chin: .45, cy: 96, neckW: .28, shoulders: 58,
     hair: 'bald', eyes: 'alien', eyeSpread: .42, eyeY: 0, nose: 'alien', mouth: 'smile', mouthW: 10, mouthY: -4,
