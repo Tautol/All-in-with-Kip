@@ -468,7 +468,7 @@ function onEvent(type, d) {
   } else if (type === 'action') {
     const { p, a } = d; const t = { fold: 'Fold', check: 'Check', call: `Call ${money(p.bet)}`, raise: `Raise to ${money(a.to)}`, bet: `Bet ${money(a.to)}`, allin: `ALL IN ${money(p.bet)}` }[a.type];
     setAct(p, t);
-    histAdd(d.h.street, p, { fold: 'folds', check: 'checks', call: `calls ${money(p.bet)}`, raise: `raises to ${money(a.to)}`, bet: `bets ${money(a.to)}`, allin: `goes all in (${money(p.bet)})` }[a.type]); if (a.type !== 'fold' && a.type !== 'check') sfx.chip();
+    histAdd(d.h.street, p, { fold: 'folds', check: 'checks', call: `calls ${money(p.bet)}`, raise: `raises to ${money(a.to)}`, bet: `bets ${money(a.to)}`, allin: `goes all in (${money(p.bet)})` }[a.type]); sfx.act(a.type);
     if (a.type === 'fold') { cardMeshes.get(p.id)?.forEach(m => m && (m.visible = false)); view.dirty = true; }
     chipPiles(d.h); refreshLabels();
   } else if (type === 'result') {
@@ -477,7 +477,7 @@ function onEvent(type, d) {
     const w = []; for (const x of d.winners) { const e = w.find(y => y.p === x.p); if (e) e.amt += x.amt; else w.push({ ...x }); } const txt = w.map(x => `${x.p.name.replace(' (you)', '')} wins ${money(x.amt)}${d.showdown ? ' · ' + category(x.p.score) : ''}`).join('<br>');
     for (const x of w) histAdd(4, x.p, `wins ${money(x.amt)}${d.showdown ? ' (' + category(x.p.score) + ')' : ''}`);
     $('board-info').innerHTML = txt; setTimeout(() => $('board-info').innerHTML = '', gameplay.fast ? 1200 : 2600);
-    if (w.some(x => x.p.isHuman)) sfx.win(); else if (!players[0].folded) sfx.lose();
+    if (w.some(x => x.p.isHuman)) sfx.win(); else if (w.some(x => x.p.isKip)) sfx.kipWin(); else if (!players[0].folded) sfx.lose();
     for (const x of w) if (!x.p.isHuman && !x.p.isKip && x.amt > d.blinds.bb * 10) { const b = barkFor(x.p, 'win'); if (b) setAct(x.p, b); }
     if (d.rake) histAdd(4, { name: 'The house', key: null }, `takes ${money(d.rake)} rake`);
     for (const p of players) p.bet = 0; chipPiles(null); refreshLabels();
