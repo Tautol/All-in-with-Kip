@@ -1,4 +1,4 @@
-import { TableView, SEAT_POS } from './render/table.js';
+import { TableView, SEAT_POS } from './render/table2d.js';
 import { playHand, riggedDeck, nudgeDeck } from './poker/engine.js';
 import { newDeck } from './poker/cards.js';
 import { decide, partnerDecide } from './poker/ai.js';
@@ -296,7 +296,7 @@ async function session(v, opts = {}) {
   if (v.grind) for (const seat of [1, 2, 3, 4]) if (seat <= 2 || Math.random() < .7) players.push(newRegular(seat));
   if (v.freeroll) for (const seat of [1, 2, 3, 4]) { const r = newRegular(seat); r.chips = v.startChips; players.push(r); }
   if (!tutorial) players.push({ id: 'kip', key: 'kip', name: 'Kip ("Tanner Two")', seat: 5, isKip: true, chips: opts.kipStake ?? v.buyIn });
-  for (let i = 0; i < 6; i++) { const p = players.find(q => q.seat === i); view.setFigure(i, p ? CHARS[p.key].look : null, p && (CHARS[p.key].model || p.key)); }
+  for (let i = 0; i < 6; i++) { const p = players.find(q => q.seat === i); view.setFigure(i, p ? CHARS[p.key].look : null, p && p.key); }
   buildLabels(); refreshLabels(); chipPiles(null);
   for (const id of ['hud']) $(id).classList.remove('hidden');
   $('gadgets').classList.toggle('hidden', !!tutorial); renderGadgets(); drawRanks(null);
@@ -383,7 +383,7 @@ async function session(v, opts = {}) {
       let empty = [1, 2, 3, 4].filter(s => !seated(s)); const regs = () => players.filter(q => q.reg && q.chips > 0).length;
       for (const seat of empty) if (Math.random() < .15 || (regs() === 0 && seat === empty[0])) {
         const n = newRegular(seat), i = players.findIndex(q => q.seat === seat); if (i >= 0) players[i] = n; else players.splice(players.findIndex(q => q.isKip), 0, n);
-        view.setFigure(n.seat, CHARS[n.key].look, CHARS[n.key].model); buildLabels(); refreshLabels(); toast(`${n.name} sits down. ${n.blurb}`, 4200); await pace(1200);
+        view.setFigure(n.seat, CHARS[n.key].look, n.key); buildLabels(); refreshLabels(); toast(`${n.name} sits down. ${n.blurb}`, 4200); await pace(1200);
       }
     }
     for (const p of players) if (!p.isHuman && !p.isKip && p.chips > 0) vs.stacks[p.key] = p.chips;

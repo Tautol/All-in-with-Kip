@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { makeAtlas, cardGeo } from './cardAtlas.js';
 import { loadModel } from './models.js';
-import { feltTexture, leatherTexture, woodTexture, floorTexture, wallTexture, chipTextures } from './textures.js';
+import { feltTexture, leatherTexture, woodTexture, floorTexture, wallTexture, chipTextures, useThree } from './textures.js';
+useThree(THREE);
 // Fixed-camera poker table. Budget: < 60 draws, 2 lights created at boot, no shadows, pixel budget capped.
 class Ellipse3 extends THREE.Curve {
   constructor(a, b, y) { super(); this.a = a; this.b = b; this.y = y; }

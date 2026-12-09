@@ -1,7 +1,9 @@
-import * as THREE from 'three';
 // Procedural textures (no downloads, drawn once at boot or on venue change). All are small canvases.
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+// Canvas-only (no three.js): the 2D table uses these canvases as CSS backgrounds; the 3D table wraps them itself.
+let THREE = null; export const useThree = T => { THREE = T; };
 const tex = (c, srgb = true, repeat = false) => {
+  if (!THREE) return c;
   const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 };
@@ -26,12 +28,12 @@ export function feltTexture() {
 export function leatherTexture() {
   const [c, g] = canvas(512, 64); seed = 11; g.fillStyle = '#fff'; g.fillRect(0, 0, 512, 64); grain(g, 512, 64, .22, 9000);
   g.strokeStyle = 'rgba(255,235,200,.35)'; g.lineWidth = 1.5; g.setLineDash([6, 5]); for (const y of [14, 50]) { g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke(); }
-  const t = tex(c, true, true); t.repeat.set(24, 1); return t;
+  const t = tex(c, true, true); t.repeat?.set(24, 1); return t;
 }
 export function woodTexture() {
   const [c, g] = canvas(512, 128); seed = 3; g.fillStyle = '#fff'; g.fillRect(0, 0, 512, 128);
   for (let i = 0; i < 70; i++) { const y = rnd() * 128; g.strokeStyle = `rgba(60,30,10,${.05 + rnd() * .18})`; g.lineWidth = .5 + rnd() * 2; g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= 512; x += 32) g.lineTo(x, y + Math.sin(x * .02 + i) * 3); g.stroke(); }
-  const t = tex(c, true, true); t.repeat.set(10, 1); return t;
+  const t = tex(c, true, true); t.repeat?.set(10, 1); return t;
 }
 
 // Carpet / floor tile per venue. Drawn in the venue's palette (not tinted) and repeated.
@@ -45,7 +47,7 @@ const FLOORS = {
 };
 export function floorTexture(style) {
   const f = FLOORS[style] || FLOORS.default, S = 512, [c, g] = canvas(S, S); seed = 5;
-  g.fillStyle = f.base; g.fillRect(0, 0, S, S); f.draw(g, S); const t = tex(c, true, true); t.repeat.set(9, 9); return t;
+  g.fillStyle = f.base; g.fillRect(0, 0, S, S); f.draw(g, S); const t = tex(c, true, true); t.repeat?.set(9, 9); return t;
 }
 
 // Back wall strip (only the lower part is ever on screen): wainscot panels, a rail and lamp glows.
@@ -67,7 +69,7 @@ export function wallTexture(style) {
   g.strokeStyle = w.trim; g.lineWidth = 3; for (let x = 0; x < W; x += 128) g.strokeRect(x + 14, H * .63, 100, H * .3);
   grain(g, W, H, .08, 30000);
   const sh = g.createLinearGradient(0, H * .7, 0, H); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.7)'); g.fillStyle = sh; g.fillRect(0, H * .7, W, H * .3);
-  const t = tex(c, true, true); t.repeat.set(5, 1); return t;
+  const t = tex(c, true, true); t.repeat?.set(5, 1); return t;
 }
 
 // Chip textures: white marks only; the shader mixes them over each chip's own colour.

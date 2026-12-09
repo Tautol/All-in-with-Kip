@@ -22,13 +22,12 @@ function portrait(who) {
   el.textContent = who === 'narr' ? '' : (c?.name || '?')[0]; el.style.background = who === 'narr' ? 'transparent' : (c?.color || '#444') + '33';
   el.style.border = who === 'narr' ? 'none' : `2px solid ${c?.color || '#444'}`; el.style.color = c?.color;
   if (who === 'narr') return;
-  const url = `${BASE}assets/portraits/${who}.jpg`;
-  const apply = () => { el.textContent = ''; el.style.background = `url(${url}) center/cover`; };
-  if (portraitCache[who] === true) return apply(); if (portraitCache[who] === false) return;
-  if (typeof portraitCache[who] === 'string') { el.textContent = ''; el.style.background = `url(${portraitCache[who]}) center/cover`; stage(portraitCache[who]); return; }
-  const img = new Image(); img.onload = () => { portraitCache[who] = true; if ($('speaker').dataset.who === who) apply(); };
-  img.onerror = async () => { portraitCache[who] = false; const d = provider && await provider(who).catch(() => null); if (d) { portraitCache[who] = d; if ($('speaker').dataset.who === who) { el.textContent = ''; el.style.background = `url(${d}) center/cover`; stage(d); } } };
-  img.src = url;
+  // Drawn portraits (render/portraits.js) come from the table view, cached per art style.
+  const ck = who + '|' + (document.body.dataset.art || ''), got = portraitCache[ck];
+  const show = d => { el.textContent = ''; el.style.background = `url(${d}) center/cover`; stage(d); };
+  if (typeof got === 'string') return show(got);
+  if (got === false) return;
+  (provider ? Promise.resolve(provider(who)).catch(() => null) : Promise.resolve(null)).then(d => { portraitCache[ck] = d || false; if (d && $('speaker').dataset.who === who) show(d); });
 }
 // Play a dialogue scene. Resolves when the player clicks through it.
 // A line can offer choices: [speaker, text, { choices: [[label, sceneKey or null], ...], id }]. The picked
