@@ -287,7 +287,7 @@ function newRegular(seat) {
 async function session(v, opts = {}) {
   venue = v; oppStats = {}; tutorial = opts.tutorial || 0; heat = 0; addHeat(0); handNo = 0; $('history').innerHTML = '';
   blinds = { sb: v.blinds[0], bb: v.blinds[1], rake: v.rake };
-  view.setTheme(v.theme); hideScreen(); setBackdrop(null);
+  view.setTheme(v.theme, v.id); hideScreen(); setBackdrop(null);
   setLoop('amb', v.id === 'river' ? 'sfx/riverboat_ambience_loop' : v.id === 'backroom' ? 'sfx/apartment_rain_loop' : 'sfx/casino_ambience_loop', .18); setLoop('music', 'music/lounge', .22);
   const vs = v.grind || v.freeroll ? { stacks: {} } : (S.venues[v.id] ||= { stacks: Object.fromEntries(v.opps.map(([k, c]) => [k, c])) });
   const oppSeats = [2, 3, 4];
