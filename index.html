@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>All In With Kip</title>
+<link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="ui">
+  <div id="hud" class="hidden">
+    <div id="hud-left"><div id="venue-name"></div><div id="blinds"></div><div id="hist-wrap"><div id="history"></div><button id="hist-jump" class="small hidden">↓ Latest</button></div></div>
+    <div id="sus"><div class="lbl">SUSPICION</div><div class="bar"><div id="sus-fill"></div></div><div id="sus-chance"></div></div>
+    <div id="hud-right"><div id="money"></div><button id="btn-bar" class="small">Order a drink</button> <button id="btn-round" class="small hidden">Buy a round</button> <button id="btn-leave" class="small">Cash out</button><div id="leave-menu" class="hidden"><button id="leave-now" class="small">Now (fold this hand)</button><button id="leave-after" class="small">After this hand</button></div></div>
+  </div>
+  <div id="labels"></div>
+  <div id="printer" class="hidden"><div class="pn">🖨 The Buckinator <span id="printer-rate"></span></div><div class="pbar"><div id="printer-fill"></div></div></div><div id="board-info"></div><div id="pot"></div>
+  <div id="implant" class="hidden"><div class="hdr"><span class="tw">▾</span> ◉ KIP'S IMPLANT<span id="implant-say"></span></div><div id="implant-body"></div></div>
+  <div id="gadgets" class="hidden"></div>
+  <div id="actions" class="hidden">
+    <button id="a-fold" data-k="F">Fold</button>
+    <button id="a-call" data-k="C">Check</button>
+    <div id="raise-box"><input id="raise-amt" type="range" /><span id="raise-val"></span></div>
+    <button id="a-raise" data-k="R">Raise</button>
+    <button id="a-allin" data-k="A">All-in</button>
+  </div>
+  <div id="dialog" class="hidden"><div id="portrait"></div><div><div id="speaker"></div><div id="line"></div><div id="choices"></div><div class="next">Click or Space ▸</div></div></div>
+  <div id="screen" class="hidden"></div>
+  <div id="toast"></div>
+  <div id="fps"></div>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

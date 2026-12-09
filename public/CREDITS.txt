@@ -1,0 +1,23 @@
+ALL IN WITH KIP - CREDITS
+
+Game: [your name / handle here]. Built with three.js (MIT) and Vite (MIT).
+
+3D characters (CC0) by Quaternius - https://quaternius.com
+  Casual Character, Animated Woman (x2), Hoodie Character, Business Man, Worker,
+  Beach Character, Punk, Farmer, Enemy Large - via https://poly.pizza
+  (recoloured and trimmed for this game)
+
+Sound effects and music (CC0):
+  Casino Audio and 85 Short Music Jingles - Kenney (https://kenney.nl)
+  Short alarm - yd
+  Footsteps - GboxMikeFozzy
+  Crowded Pub - Bobjt
+  River - Pro Sensory
+  AMB Rain Loop 1 - Kresiek The Furry
+  "Dimly lit" - iamoneabe
+  All from https://opengameart.org
+
+Voices: synthesised with Kokoro-82M by hexgrad (Apache-2.0),
+  via kokoro-onnx by thewh1teagle (MIT).
+
+Thank you to everyone who shares their work for free.

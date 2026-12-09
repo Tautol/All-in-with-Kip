@@ -1,0 +1,76 @@
+# ALL IN WITH KIP - Night Shift lines
+# Edit freely. One line per row. Blank rows and rows starting with # are ignored.
+# Each shift shows 3 lines from [SHIFT], then 1 line from [CLOCK OUT].
+
+[SHIFT]
+You find a dead possum in the trash and a turd in a urinal.
+The vending machine eats your dollar. It is the only thing in this building that has eaten today.
+Someone wrote 'DALE WAS HERE' on a stall door. You don't remember writing it. You fear that you did.
+The motion-sensor lights switch off while you're standing under them. They didn't notice you either.
+You mop the same hallway for the four hundredth time. It is cleaner than your life.
+Gary from Accounting microwaved fish again. Gary from Accounting is a war criminal.
+You find a birthday card in the break room. Everyone signed it except you. It's for you.
+The coffee pot has developed a personality. It is disappointed in you.
+Your supervisor calls you 'Dan.' You have worked here for six years.
+Your reflection in the mop bucket asks if you are still playing cards with the alien.
+A spreadsheet left open on a monitor reads 'Q3 MORALE: N/A'.
+You unclog a toilet with your bare hands. The plunger was stolen. Someone needed it more.
+You find a motivational poster that says HANG IN THERE. The cat on it has been dead since 1987.
+The break room fridge contains a yogurt from the Obama administration. It has achieved sentience. It has unionized.
+You empty the shredder bin. Someone shredded a resignation letter. You recognize the handwriting. It is yours.
+You discover the employee of the month plaque. It has been the same ficus since 2014.
+You find a pigeon in the stairwell. It looks at you with pity. A pigeon.
+The microwave reads 0:00. So does your savings account. So does your love life.
+You clean a whiteboard that says SYNERGY. You do not know what it means. Neither did they.
+Someone left a sticky note on your cart: PLEASE CLEAN BETTER. There is no name. There is a smiley face.
+The security guard is asleep. You envy him in a way that is not healthy.
+You find a half-eaten donut. You think about it. You think about it for too long.
+You mop up something red in the copy room. You decide it was ketchup. You decide that very firmly.
+In the CEO's trash you find a receipt for a $900 dinner. You have $4 and a bus pass.
+The fourth-floor toilet has been running for eleven years. It will outlive you. It will outlive us all.
+You hum to yourself. The echo hums back slightly off-key. You stop humming.
+A Roomba bumps into your ankle, turns around, and leaves. Even the robots have somewhere better to be.
+You clean the mirror in the men's room. The guy in it needs a haircut, a nap and a different life.
+You find a resume in the printer tray. It is better than yours. It belongs to the intern. The intern is twelve.
+Someone has carved the word WHY into a desk. Underneath, in different handwriting: BECAUSE.
+The ceiling tile above the CFO's office drips onto your head with the steady rhythm of a funeral drum.
+You find a goldfish floating in an office tank. You flush it with full honors. You are the only mourner.
+You overhear two VPs discussing layoffs. They say "redundant" a lot. You look at your mop. Your mop looks at you.
+The parking lot raccoon recognizes you now. He nods. You nod back. It is the most meaningful relationship you have.
+You scrub gum off the underside of a conference table. There are seventy pieces. You name the seventieth one Hope.
+Your mop head has more hair than you. You make a note to never think about that again. You fail.
+You find a box of team-building trust-fall certificates. Nobody caught Steve. Steve no longer works here.
+A sticky note on the CEO's monitor reads: "Remember the little people." Below it, a doodle of a janitor. It is not flattering.
+You clean up after the office pizza party. You were not invited. There is one slice left. It is pineapple. Of course it is.
+You find your own name in a building-wide email. It is in the subject line: "WHO IS DALE?"
+The elevator music is a pan-flute cover of a song about wanting to die. Nobody else seems to notice.
+You take out the recycling. Nobody recycled. They just threw trash into the blue bin and called it a lifestyle.
+You discover the urinal cake has been gnawed. You do not investigate. Some mysteries are load-bearing.
+The office plant is dead. Someone put a sticky note on it that says "out sick." You leave it. It deserves the rest.
+You sweep up a pile of shattered dreams. Technically it is a shattered mug that says WORLD'S OKAYEST DAD. Same thing.
+Your phone buzzes. It is a text from your bank. It just says "lol."
+The paper towel dispenser is empty again. You refill it. Your hands are wet. There are no paper towels for you.
+You catch yourself talking to the floor buffer. It is a good listener. It does not interrupt. It does not leave.
+A ghost appears in the third-floor bathroom. He worked here forty years. He says it gets better. He is lying. He is a ghost.
+You find a single, perfect french fry under a desk. You do not eat it. You are better than that. Barely.
+The night manager gives you a pin for five years of service. It is a pin of a mop. It is already rusting.
+You clean the window on the 12th floor. The city below sparkles. None of those lights are for you.
+Someone stole your lunch from the fridge. It was a mayonnaise sandwich. You hope it haunts them.
+You spend an hour scrubbing the CEO's private toilet. It is gold-plated. You have never been this close to wealth.
+You find a self-help book in the trash titled "You Are Enough." Someone tore out every page after the title.
+You swear the clock on the wall moves backward when you look away. You test it. It does.
+A cockroach scuttles across your shoe. It pauses. It seems to say, "Me too, buddy." It is the kindest thing anyone says all night.
+You find a corporate memo on mindfulness. It suggests you "breathe through the stress." You breathe in. It smells like the fourth floor.
+You vacuum the HR office. On the desk is a folder labeled DALE. It is very thin. It is somehow still too thick.
+The building's fire alarm goes off at 3 AM. You stand outside alone in the cold. It was a test. The purpose of the test will never be explained to you.
+You remember you wanted to be an astronaut. Now you know an alien. It is not the same. Somehow it is worse.
+
+[CLOCK OUT]
+You clock out. The clock does not say goodbye.
+You clock out. The sun is rising. It does not seem happy to see you either.
+You clock out. The bus is late. Then it is early. Then it is gone.
+You clock out. Somewhere, Kip is printing exactly one dollar.
+You clock out. You smell like bleach and regret. Mostly regret.
+You clock out. Tomorrow you will do it again, unless you win big. You will not win big.
+You clock out. Your timecard is slightly damp. You choose not to ask why.
+You clock out. The raccoon waves goodbye. At least someone does.
