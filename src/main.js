@@ -433,7 +433,7 @@ function drawRanks(h) {
 let oppStats = {}, lastHint = null;
 function track(type, d) {
   if (type === 'deal') for (const p of d.seats) { p.hand = {}; if (!p.isHuman && !p.isKip) (oppStats[p.id] ||= { hands: 0, vpip: 0, pfr: 0, aggr: 0, calls: 0 }).hands++; }
-  else if (type === 'board') for (const p of d.seats) if (p.hand) p.hand.betThisStreet = false;
+  else if (type === 'board') { for (const p of d.seats) if (p.hand) p.hand.betThisStreet = false; }
   else if (type === 'result' && d.showdown) for (const p of d.seats) { const st = oppStats[p.id]; if (!st || p.folded || !p.hole?.length) continue;
     st.shown = (st.shown || 0) + 1; const cat = Math.floor(score(p.hole.concat(d.board)) / 16 ** 5);
     if (p.hand?.betPost && cat === 0) st.bluffShown = (st.bluffShown || 0) + 1; // bet with nothing and got caught

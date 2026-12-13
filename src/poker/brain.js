@@ -199,10 +199,11 @@ export function advise(human, v, ctx) {
     const T = Math.max(.5, pot * .05); const mx = Math.max(...opts.map(o => o[1]));
     let w = opts.map(([k, e]) => [k, Math.exp((e - mx) / T)]); const tot = w.reduce((s, x) => s + x[1], 0);
     w = w.map(([k, x]) => [k, Math.round(x / tot * 20) * 5]).filter(x => x[1] >= 10); mix = w.sort((a, b) => b[1] - a[1]);
-    // EV Coach only overrides the basic advice when its pick is clearly worth more (3% of the pot), and then explains itself.
+    // EV Coach only overrides the basic advice when its pick is clearly worth more (10% of the pot), and then explains itself.
+    // It never turns a call into a raise: its one-street model can't see who raises back, and balance sims showed those raises lose money.
     const evOf = t => t === 'fold' ? ev.fold : t === 'raise' ? ev.raise : ev.call, cur = act.type === 'check' ? 'call' : act.type;
     if (!warn && peekWarn < 1 && mix.length) { const top = mix[0][0] === 'bet' ? 'raise' : mix[0][0] === 'check' ? 'call' : mix[0][0];
-      if (top !== cur && evOf(top) != null && evOf(top) - (evOf(cur) ?? 0) > pot * .03) {
+      if (top !== cur && !(v.toCall && top === 'raise') && evOf(top) != null && evOf(top) - (evOf(cur) ?? 0) > pot * .1) {
         act = { type: top === 'call' && !v.toCall ? 'check' : top }; const gain = Math.round(evOf(top) - (evOf(cur) ?? 0));
         if (act.type === 'raise' && !kind) kind = eq > .5 ? 'value' : 'bluff';
         why.unshift(act.type === 'raise' && kind === 'bluff' ? `BLUFF: YOU WIN ONLY ${pctS(eq)} IF CALLED, BUT THEY FOLD OFTEN ENOUGH THAT BETTING EARNS ABOUT $${gain} MORE THAN ${cur === 'call' ? (v.toCall ? 'CALLING' : 'CHECKING') : 'FOLDING'}.`
