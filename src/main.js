@@ -21,7 +21,7 @@ import { chatter, chatterReset } from './game/chatter.js';
 const pickOne = a => Array.isArray(a) ? a[Math.floor(Math.random() * a.length)] : a;
 const barkFor = (p, kind) => p.reg ? pickOne(kind === 'win' ? REG_WIN : REG_BUST) : pickOne(BARKS[p.key]?.[kind]);
 import { $, dialog, toast, screen, setBackdrop, hideScreen, money, setPortraitProvider } from './ui.js';
-import { sfx, setLoop, audio, setAudio, sadMusic } from './sfx.js';
+import { sfx, setLoop, audio, setAudio, sadMusic, setMusic, musicHeat } from './sfx.js';
 
 const view = new TableView($('gl'));
 setPortraitProvider(who => view.portrait(who)); window.__view = view;
@@ -129,7 +129,7 @@ const noticeChance = () => Math.min(1, .1 + .9 * heat / 70);
 const HEAT_DECAY = 4; // suspicion that fades every hand
 function suspect(v) { if (Math.random() < noticeChance()) { addHeat(v); return true; } return false; }
 function susLabel() { const el = $('sus-chance'); if (el) el.textContent = `NOTICE CHANCE ${Math.round(noticeChance() * 100)}%`; }
-function addHeat(v) { if (v > 0 && S.gadgets.jammer) v *= .65; heat = Math.max(0, Math.min(100, heat + v)); $('sus-fill').style.width = heat + '%'; susLabel(); if (v > 0 && heat > 70) $('sus-fill').parentElement.style.boxShadow = '0 0 12px #f33'; else $('sus-fill').parentElement.style.boxShadow = ''; }
+function addHeat(v) { if (v > 0 && S.gadgets.jammer) v *= .65; heat = Math.max(0, Math.min(100, heat + v)); $('sus-fill').style.width = heat + '%'; musicHeat(heat / 100); susLabel(); if (v > 0 && heat > 70) $('sus-fill').parentElement.style.boxShadow = '0 0 12px #f33'; else $('sus-fill').parentElement.style.boxShadow = ''; }
 
 // ---------- gadgets UI ----------
 // Distraction Kits: use one (by hand or by Kip's Drink Caddy) and keep the supply topped up.
@@ -290,7 +290,7 @@ async function session(v, opts = {}) {
   chatterReset();
   blinds = { sb: v.blinds[0], bb: v.blinds[1], rake: v.rake };
   view.setTheme(v.theme, v.id); hideScreen(); setBackdrop(null);
-  setLoop('amb', v.id === 'river' ? 'sfx/riverboat_ambience_loop' : v.id === 'backroom' ? 'sfx/apartment_rain_loop' : 'sfx/casino_ambience_loop', .18); setLoop('music', 'music/lounge', .22);
+  setLoop('amb', v.id === 'river' ? 'sfx/riverboat_ambience_loop' : v.id === 'backroom' ? 'sfx/apartment_rain_loop' : 'sfx/casino_ambience_loop', .18); setMusic(v.id);
   const vs = v.grind || v.freeroll ? { stacks: {} } : (S.venues[v.id] ||= { stacks: Object.fromEntries(v.opps.map(([k, c]) => [k, c])) });
   const oppSeats = [2, 3, 4];
   players = [{ id: 'dale', key: 'dale', name: 'Dale (you)', seat: 0, isHuman: true, chips: opts.stake }];
@@ -510,7 +510,7 @@ function escape(level) {
 // ---------- hub ----------
 async function hub() {
   view.setTheme({ felt: 0x1d3a2a, rail: 0x2a1a10, bg: 0x0d0f14 }); for (let i = 0; i < 6; i++) view.setFigure(i, null); view.clearCards(); view.setChips([]);
-  $('hud').classList.add('hidden'); $('labels').innerHTML = ''; setLoop('amb', 'sfx/apartment_rain_loop', .2); setLoop('music', null);
+  $('hud').classList.add('hidden'); $('labels').innerHTML = ''; setLoop('amb', 'sfx/apartment_rain_loop', .2); setMusic('apartment', .4);
   if (!S.hubSeen) { S.hubSeen = true; save(); setBackdrop('apartment'); await dialog('hub_first'); }
   // "Stuck" = can't afford the next story table you're allowed to play. Unlocks the printer reveal and Work a Shift.
   const nextNeed = () => { const open = VENUES.filter(v => !v.grind && !v.freeroll && !S.cleared[v.id] && (!v.needs || S.items[v.needs])); return open.length ? Math.min(...open.map(v => v.buyIn)) : VENUES[0].buyIn; };
@@ -614,7 +614,7 @@ async function hub() {
       if (owned('clone')) { if (cloneUntil > Date.now()) return; cloneUntil = Date.now() + CLONE_MS; render(); // the clone works a quarter-length shift in the background
         setTimeout(() => { cloneUntil = 0; S.bank += 50; S.shifts = (S.shifts || 0) + 1; save(); afford = affordSig(); toast(pick(CLONE_REPORTS)); hubRefresh?.(); }, CLONE_MS); return; }
       const m = 1 - .1 * ['work1', 'work2', 'work3', 'work4', 'work5'].filter(k => owned(k)).length; // each kit tier: 10% shorter
-      hubRefresh = null; showBar(false); busy = true; setLoop('amb', null); sadMusic(true);
+      hubRefresh = null; showBar(false); busy = true; setLoop('amb', null); setMusic(null); sadMusic(true);
       // Deal lines from a shuffled deck saved in the save file, so you see every line before any repeats.
       if (!S.shiftDeck?.length) S.shiftDeck = SHIFT_LINES.map((_, i) => i).sort(() => Math.random() - .5);
       const pool = S.shiftDeck.splice(0, 2).map(i => SHIFT_LINES[i]).filter(Boolean); save();
@@ -625,7 +625,7 @@ async function hub() {
       await sleep(3200 * m); const ss = document.querySelector('.shift-screen'); // lines fade out while the pay fades in
       const pay = document.createElement('div'); pay.className = 'shift-pay'; pay.textContent = '+$50'; $('screen').appendChild(pay); void pay.offsetWidth;
       ss.style.transition = pay.style.transition = `opacity ${5.2 * m}s linear`; ss.style.opacity = '0'; pay.style.opacity = '1'; await sleep(5200 * m + 1800);
-      S.bank += 50; S.shifts = (S.shifts || 0) + 1; save(); sadMusic(false); setLoop('amb', 'sfx/apartment_rain_loop', .2); busy = false; afford = affordSig(); render();
+      S.bank += 50; S.shifts = (S.shifts || 0) + 1; save(); sadMusic(false); setLoop('amb', 'sfx/apartment_rain_loop', .2); setMusic('apartment', .4); busy = false; afford = affordSig(); render();
     };
     const shop = () => { hubRefresh = shop; showBar(true);
       const kc = S.kitCfg ||= { keep: 3, useAt: 70 };
@@ -699,6 +699,7 @@ function checkpoints() {
   });
 }
 async function title() {
+  setLoop('amb', null); setMusic('title', .5);
   view.setTheme({ felt: 0x1d3a2a, rail: 0x2a1a10, bg: 0x0d0f14 });
   return new Promise(res => screen(`<div class="title">ALL IN WITH KIP</div><div class="sub">A janitor. An alien. A very illegal partnership.</div>
     <div class="menu">${S.stage !== 'new' ? '<button data-act="cont">Continue</button>' : ''}<button data-act="new">New Game</button>${DEV ? '<button data-act="cp" class="small">Checkpoints (dev)</button>' : ''}</div>
