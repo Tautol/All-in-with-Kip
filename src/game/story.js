@@ -64,18 +64,15 @@ export const SCENES = {
     ["rita", "Sal, he's green."],
     ["sal", "His money's green too. Sit down, Tanner Two."],
     ["kip", "(via implant) MY CARDS GLOW GREEN FOR YOU. I WILL NEVER BET AGAINST YOU. WHEN YOU ARE STRONG I WILL RAISE TO GROW THE POT."],
-    ["kip", "(via implant) WATCH THE SUSPICION METER. GADGETS AND GREED RAISE IT. AT FULL, WE RUN. YOU ARE NOT FAST. I HAVE SEEN YOU RUN."],
-    ["kip", "(via implant) ONE MORE THING. SHALL I EXPLAIN POT ODDS? IT IS THE MATH THAT SEPARATES WINNERS FROM PEOPLE NAMED DALE.", { id: "potodds", choices: [["Yes, explain pot odds", "potodds_yes"], ["No, I'll wing it", "potodds_no"]] }],
+    ["kip", "(via implant) ONE MORE THING. FORGOT WHICH HANDS BEAT WHICH? PRESS MENU, BOTTOM RIGHT, THEN HAND RANKS. BEST TO WORST, ALL ON ONE PAGE."],
+    ["kip", "(via implant) IT IS A CHEAT SHEET. THE LEGAL KIND. I FIND IT VERY BORING. YOU WILL FIND IT VERY USEFUL."],
   ]},
-  potodds_yes: { bg: null, lines: [
-    ["kip", "(via implant) EXCELLENT. YOU ARE ALREADY SMARTER THAN SAL. LOW BAR. WE CLEARED IT."],
-    ["kip", "(via implant) SAY THE POT HAS EIGHTY DOLLARS AND SOMEONE BETS TWENTY. NOW THE POT IS A HUNDRED, AND IT COSTS YOU TWENTY TO CALL."],
-    ["kip", "(via implant) YOU RISK TWENTY TO WIN A POT OF ONE HUNDRED AND TWENTY. TWENTY DIVIDED BY ONE HUNDRED AND TWENTY IS ABOUT SEVENTEEN PERCENT. THOSE ARE YOUR POT ODDS."],
-    ["kip", "(via implant) IF YOUR WIN CHANCE IS HIGHER THAN YOUR POT ODDS, CALLING MAKES MONEY OVER TIME. IF IT IS LOWER, CALLING IS HOW YOU ENDED UP MOPPING FLOORS FOR A LIVING."],
-    ["kip", "(via implant) THE IMPLANT SHOWS YOUR WIN CHANCE. I DO THE REST OF THE MATH. YOU DO THE SWEATING. TEAMWORK."],
-  ]},
-  potodds_no: { bg: null, lines: [
-    ["kip", "(via implant) FINE. KEEP YOUR MYSTERIES. I WILL SHOUT WHEN YOU ARE ABOUT TO DO SOMETHING STUPID. SO, OFTEN."],
+  // First table where Dale has a cheating gadget: the suspicion meter appears (hidden until then).
+  sus_intro: { bg: null, lines: [
+    ["kip", "(via implant) NEW GADGET, NEW METER. TOP OF THE SCREEN: SUSPICION. IT SHOWS HOW CLOSE THIS TABLE IS TO FIGURING US OUT."],
+    ["kip", "(via implant) EVERY HAND A GADGET IS SWITCHED ON, SOMEONE MIGHT NOTICE. IF THEY DO, THE BAR JUMPS. THE NOTICE CHANCE UNDER IT SAYS HOW LIKELY. THE FULLER THE BAR, THE MORE THEY NOTICE."],
+    ["kip", "(via implant) IT FADES A LITTLE EVERY HAND. SWITCH GADGETS OFF TO LET IT COOL. A SPILLED DRINK ALSO HELPS. PEOPLE LOVE LOOKING AT A SPILLED DRINK."],
+    ["kip", "(via implant) AT FULL, WE RUN. YOU ARE NOT FAST. I HAVE SEEN YOU RUN."],
   ]},
   backroom_clear: { bg: "backroom", lines: [
     ["sal", "Nobody cleans me out in my own laundromat! NOBODY! I have a freezer, Dale!"],

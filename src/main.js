@@ -302,6 +302,10 @@ async function session(v, opts = {}) {
   buildLabels(); refreshLabels(); chipPiles(null);
   for (const id of ['hud']) $(id).classList.remove('hidden');
   $('gadgets').classList.toggle('hidden', !!tutorial); renderGadgets(); drawRanks(null);
+  // Suspicion meter: hidden until Dale owns a cheating gadget (anything that can raise suspicion). Kip explains it the first time.
+  const cheats = Object.entries(GADGETS).some(([id, d]) => d.heat > 0 && S.gadgets[id]);
+  $('sus').classList.toggle('hidden', !cheats);
+  if (cheats && !S.susSeen) { S.susSeen = true; save(); await dialog('sus_intro', { overTable: true }); }
   $('venue-name').textContent = v.name; $('btn-leave').classList.toggle('hidden', !!tutorial);
   // Lucky's: buy the table a round. Paid from bankroll (or table chips). Lowers suspicion, makes regulars sloppy for a few hands.
   // Bartender: a drink (Distraction Kit) arrives 3 hands after you order it.
