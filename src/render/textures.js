@@ -36,13 +36,76 @@ export function woodTexture() {
   const t = tex(c, true, true); t.repeat?.set(10, 1); return t;
 }
 
+// Casino carpets (one pattern + palette per venue), drawn on a 256-unit tile and scaled up to the canvas.
+// Kept dark and low-contrast so the table stays the focus. The Back Room gets a worn, stained carpet instead.
+const T = 256;
+const around = (g, x, y, fn) => { for (const dx of [-T, 0, T]) for (const dy of [-T, 0, T]) { g.save(); g.translate(x + dx, y + dy); fn(); g.restore(); } };
+function paisley(g, r, col, inner) {
+  g.fillStyle = col; g.beginPath(); g.moveTo(0, r);
+  g.bezierCurveTo(r * 1.1, r, r * 1.1, -r * .4, r * .2, -r * .9);
+  g.bezierCurveTo(-r * .1, -r * 1.2, r * .5, -r * 1.6, r * .7, -r * 1.25);
+  g.bezierCurveTo(r * .2, -r * 1.9, -r * .7, -r * 1.2, -r * .7, -r * .2);
+  g.bezierCurveTo(-r * 1.1, r * .5, -r * .5, r, 0, r); g.fill();
+  g.fillStyle = inner; g.beginPath(); g.ellipse(0, r * .15, r * .38, r * .55, -.35, 0, Math.PI * 2); g.fill();
+  g.fillStyle = col; g.beginPath(); g.arc(0, r * .25, r * .14, 0, Math.PI * 2); g.fill();
+}
+function rosette(g, r, col) {
+  g.fillStyle = col;
+  for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; g.beginPath(); g.ellipse(Math.cos(a) * r * .55, Math.sin(a) * r * .55, r * .35, r * .18, a, 0, Math.PI * 2); g.fill(); }
+  g.beginPath(); g.arc(0, 0, r * .22, 0, Math.PI * 2); g.fill();
+}
+const CARPET = {
+  // Lucky's: pub carpet. Diamond trellis with a four-petal flower in every diamond. Brick red + brass.
+  tavern: { base: '#3a1d14', draw(g, c) {
+    g.strokeStyle = '#6e5226'; g.lineWidth = 3;
+    for (let k = -T; k <= T * 2; k += 128) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k + T, T); g.stroke(); g.beginPath(); g.moveTo(k, T); g.lineTo(k + T, 0); g.stroke(); }
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) around(g, i * 128 + 64, j * 128, () => {
+      g.fillStyle = '#5a3218'; for (let q = 0; q < 4; q++) { g.rotate(Math.PI / 2); g.beginPath(); g.ellipse(0, -18, 11, 18, 0, 0, Math.PI * 2); g.fill(); }
+      g.fillStyle = '#4a2a1a'; g.beginPath(); g.arc(0, 0, 7, 0, Math.PI * 2); g.fill(); });
+  } },
+  // Riverboat: Victorian paisley with rosettes. Burgundy + old gold.
+  river: { base: '#3a1018', draw(g, c) {
+    for (const [x, y, rot] of [[64, 64, .5], [192, 192, -2.6]]) around(g, x, y, () => { g.rotate(rot); paisley(g, 30, '#6a4a22', c.base); });
+    for (const [x, y] of [[192, 64], [64, 192]]) around(g, x, y, () => rosette(g, 22, '#4f1a24'));
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) around(g, i * 64 + 32, j * 64 + 32, () => { g.fillStyle = '#7a5a2a'; g.beginPath(); g.arc(0, 0, 4, 0, Math.PI * 2); g.fill(); });
+  } },
+  // Atlantic City: art-deco scallop fans in staggered rows, ribbed like a shell. Navy + teal/plum.
+  ac: { base: '#0f1a33', draw(g, c) {
+    const R = 64;
+    for (let row = 0; row < 4; row++) for (let col = 0; col < 2; col++) around(g, col * 128 + (row % 2 ? 64 : 0), row * 64 + R, () => {
+      g.fillStyle = row % 2 ? '#4a2a4e' : '#2a4a5a'; g.beginPath(); g.arc(0, 0, R, Math.PI, 0); g.closePath(); g.fill();
+      g.strokeStyle = c.base; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, R * .55, Math.PI, 0); g.stroke();
+      for (let k = 1; k < 6; k++) { const a = Math.PI + k * Math.PI / 6; g.beginPath(); g.moveTo(Math.cos(a) * R * .55, Math.sin(a) * R * .55); g.lineTo(Math.cos(a) * R, Math.sin(a) * R); g.stroke(); }
+      g.fillStyle = '#5a5a3a'; g.beginPath(); g.arc(0, 0, 4, 0, Math.PI * 2); g.fill(); });
+  } },
+  // Las Vegas: mid-century "atomic" starbursts and loose rings. Near-black + gold/violet.
+  vegas: { base: '#111015', draw(g, c) {
+    g.lineCap = 'round';
+    const star = r => { g.strokeStyle = '#5a4824'; g.lineWidth = 2.5; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, l = k % 2 ? r * .55 : r; g.beginPath(); g.moveTo(Math.cos(a) * 4, Math.sin(a) * 4); g.lineTo(Math.cos(a) * l, Math.sin(a) * l); g.stroke(); } };
+    for (const [x, y, r] of [[48, 56, 26], [176, 40, 18], [120, 150, 30], [230, 200, 20], [40, 210, 16]]) around(g, x, y, () => star(r));
+    g.strokeStyle = '#3a2c4a'; g.lineWidth = 3;
+    for (const [x, y, r] of [[112, 52, 12], [200, 120, 14], [60, 130, 9], [170, 230, 11], [250, 80, 8]]) around(g, x, y, () => { g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.stroke(); });
+  } },
+  // Back Room: worn brown-grey carpet. Faded ghost of an old pattern and blotchy stains (grime is added after).
+  backroom: { base: '#2b2620', draw(g, c) {
+    g.globalAlpha = .5; for (const [x, y] of [[64, 64], [192, 192]]) around(g, x, y, () => rosette(g, 26, '#3a3127')); g.globalAlpha = 1;
+    for (let i = 0; i < 14; i++) {
+      const x = rnd() * T, y = rnd() * T, r = 8 + rnd() * 30, dark = rnd() < .75, sy = .6 + rnd() * .6;
+      around(g, x, y, () => { const gr = g.createRadialGradient(0, 0, 0, 0, 0, r); gr.addColorStop(0, dark ? 'rgba(15,12,8,.55)' : 'rgba(90,80,50,.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.scale(1, sy); g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill(); });
+    }
+  } },
+};
+const carpet = (key, alpha, grit) => ({ base: CARPET[key].base, draw(g, S) {
+  g.save(); g.scale(S / T, S / T); g.globalAlpha = alpha; CARPET[key].draw(g, CARPET[key]); g.restore(); g.globalAlpha = 1; grain(g, S, S, grit);
+} });
+
 // Carpet / floor tile per venue. Drawn in the venue's palette (not tinted) and repeated.
 const FLOORS = {
-  backroom: { base: '#2a2c26', draw(g, S) { g.strokeStyle = '#1a1c18'; g.lineWidth = 4; for (let i = 0; i <= S; i += S / 4) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, S); g.moveTo(0, i); g.lineTo(S, i); g.stroke(); } grain(g, S, S, .18); } },
-  tavern: { base: '#3a2414', draw(g, S) { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#33200f' : '#3f2816'; g.fillRect(0, i * S / 8, S, S / 8 - 2); } grain(g, S, S, .14); } },
-  river: { base: '#4a1219', draw(g, S) { g.strokeStyle = '#c9963a55'; g.lineWidth = 3; for (const [x, y] of [[0, 0], [S / 2, S / 2], [S, 0], [0, S], [S, S]]) { g.beginPath(); g.arc(x, y, S * .22, 0, 7); g.stroke(); g.beginPath(); g.arc(x, y, S * .12, 0, 7); g.stroke(); } grain(g, S, S, .12); } },
-  ac: { base: '#141c38', draw(g, S) { g.strokeStyle = '#d6b45a55'; g.lineWidth = 3; for (let k = 0; k < 2; k++) for (let j = 0; j < 2; j++) { const x = k * S / 2 + S / 4, y = j * S / 2 + S / 4; for (let r = 30; r < S / 4; r += 26) { g.beginPath(); g.moveTo(x - r, y); g.lineTo(x, y - r); g.lineTo(x + r, y); g.lineTo(x, y + r); g.closePath(); g.stroke(); } } grain(g, S, S, .1); } },
-  vegas: { base: '#16120c', draw(g, S) { g.strokeStyle = '#c9a24a66'; g.lineWidth = 2.5; for (let a = 0; a < 16; a++) { const t = a / 16 * Math.PI * 2; g.beginPath(); g.moveTo(S / 2, S / 2); g.lineTo(S / 2 + Math.cos(t) * S, S / 2 + Math.sin(t) * S); g.stroke(); } g.fillStyle = '#16120c'; g.beginPath(); g.arc(S / 2, S / 2, S * .14, 0, 7); g.fill(); g.strokeStyle = '#e0c06a88'; g.lineWidth = 4; g.stroke(); grain(g, S, S, .1); } },
+  backroom: carpet('backroom', 1, .2),
+  tavern: carpet('tavern', .7, .1),
+  river: carpet('river', .7, .1),
+  ac: carpet('ac', .7, .1),
+  vegas: carpet('vegas', .75, .08),
   default: { base: '#1d1714', draw(g, S) { grain(g, S, S, .15); } },
 };
 export function floorTexture(style) {
