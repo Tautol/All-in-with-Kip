@@ -329,7 +329,7 @@ async function session(v, opts = {}) {
   while (!outcome) {
     handNo++;
     if (v.grind) { roundThisHand = false; drawRound(); for (const p of players) if (p.tipsy) p.tipsy--; }
-    if (!tutorial && !v.grind && handNo % (v.freeroll ? 5 : 12) === 0) { blinds = { sb: Math.round(blinds.sb * 1.5), bb: Math.round(blinds.bb * 1.5), rake: v.rake }; toast(`Blinds up: ${money(blinds.sb)} / ${money(blinds.bb)}`); }
+    if (!tutorial && !v.grind && handNo % (v.freeroll ? 5 : 6) === 0) { blinds = { sb: Math.round(blinds.sb * 1.5), bb: Math.round(blinds.bb * 1.5), rake: v.rake }; toast(`Blinds up: ${money(blinds.sb)} / ${money(blinds.bb)}`); }
     $('blinds').textContent = `Blinds ${money(blinds.sb)}/${money(blinds.bb)} · Hand ${handNo}`;
     hudMoney();
     const kip = players.find(p => p.isKip); if (kip && kip.chips < blinds.bb * 5 && !tutorial) { const amt = Math.min(S.kip, v.buyIn); if (amt > 0) { kip.chips += amt; S.kip -= amt; save(); toast(`Kip rebuys for ${money(amt)} from his own stash. He counts it out loud.`); } }
