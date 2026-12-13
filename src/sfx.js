@@ -18,7 +18,7 @@ function ac() {
 const buffers = {};
 const NAMES = ['chip_stack', 'card_deal', 'card_flip', 'shuffle', 'win_sting', 'lose_sting', 'alarm', 'footsteps_run'];
 function loadFiles() { for (const n of NAMES) fetch(`${BASE}audio/sfx/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).then(b => b && ctx.decodeAudioData(b)).then(b => { if (b) buffers[n] = b; }).catch(() => {}); }
-function play(n, vol = 1) { const b = buffers[n]; if (!b) return false; const s = ctx.createBufferSource(); s.buffer = b; const g = ctx.createGain(); g.gain.value = vol; s.connect(g).connect(sfxBus); s.start(); return true; }
+function play(n, vol = 1, rate = 1) { const b = buffers[n]; if (!b) return false; const s = ctx.createBufferSource(); s.buffer = b; s.playbackRate.value = rate; const g = ctx.createGain(); g.gain.value = vol; s.connect(g).connect(sfxBus); s.start(); return true; }
 function noise(dur, freq, q, vol) {
   const c = ac(), n = Math.floor(c.sampleRate * dur), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
   for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3;
@@ -40,6 +40,14 @@ export const sfx = {
   win: () => { ac(); duck(3200); play('win_sting', .5) || [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, .25, 'triangle', .12), i * 90)); },
   lose: () => { ac(); duck(3200); play('lose_sting', .45) || tone(220, .5, 'sawtooth', .06, .5); },
   blip: () => tone(1200, .06, 'square', .04),
+  // Kip wins a pot: his own bubbly alien chirp + coin sparkle (distinct from Dale's sax sting).
+  kipWin: () => { ac(); duck(1600); [[420, 2.2], [560, 2.4], [740, 2.6]].forEach(([f, s], i) => setTimeout(() => { tone(f, .14, 'sine', .14, s); tone(f * 1.5, .1, 'triangle', .04, s); }, i * 110));
+    setTimeout(() => [2093, 2637, 3136].forEach((f, i) => setTimeout(() => tone(f, .18, 'triangle', .05), i * 55)), 360); },
+  // Table actions: knuckle knock for check, soft card toss for fold, chip avalanche for all-in, chips otherwise.
+  act: t => { ac(); if (t === 'check') [0, 110].forEach(d => setTimeout(() => { tone(150, .07, 'sine', .3, .55); noise(.03, 400, 1.5, .5); }, d));
+    else if (t === 'fold') play('card_flip', .35, .8) || noise(.12, 2400, .8, .3);
+    else if (t === 'allin') [0, 70, 130, 200, 260, 340].forEach((d, i) => setTimeout(() => play('chip_stack', .45 + .1 * Math.random(), .85 + .3 * Math.random()) || noise(.05, 5000, 6, .5), d));
+    else sfx.chip(); },
   alarm: () => { ac(); play('alarm', .6) || [0, 1, 2, 3].forEach(i => setTimeout(() => tone(880, .18, 'square', .08, .6), i * 220)); },
   run: () => { ac(); play('footsteps_run', .7); },
 };
