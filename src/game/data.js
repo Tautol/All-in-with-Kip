@@ -20,7 +20,7 @@ export const VENUES = [
   { id: 'backroom', name: "Sal's Laundromat: The Back Room", short: 'Back Room', city: 'Hometown', buyIn: 200, blinds: [2, 4], security: 1,
     opps: [['sal', 240], ['rita', 180], ['tanner', 130]], theme: { felt: 0x2d6b3a, rail: 0x3a2415, bg: 0x11100e, light: 0xffd9a0 },
     rewards: { sal: { item: 'invite_river', cash: 0 }, rita: { item: 'calculator', cash: 0 }, tanner: { item: 'civic', cash: 0 } } },
-  { id: 'river', name: 'The Delta Belle: The Big Game', short: 'Riverboat', city: 'The Mississippi', buyIn: 1000, blinds: [10, 20], security: 1.3, needs: 'invite_river',
+  { id: 'river', name: 'The Delta Belle: The Big Game', short: 'Riverboat', city: 'The Mississippi', buyIn: 700, blinds: [10, 20], security: 1.3, needs: 'invite_river',
     opps: [['colonel', 960], ['lulu', 780], ['gus', 660]], theme: { felt: 0x6b1f2a, rail: 0x2b1a10, bg: 0x0c1218, light: 0xffc98a },
     rewards: { lulu: { item: 'invite_ac' }, colonel: { item: 'watch' }, gus: { item: 'tugboat' } } },
   { id: 'ac', name: 'Boardwalk Royale: The VIP Table', short: 'Atlantic City', city: 'Atlantic City', buyIn: 4000, blinds: [50, 100], security: 1.6, needs: 'invite_ac',
@@ -33,7 +33,7 @@ export const VENUES = [
 // Grind table: not part of the story. Unlocks after the Back Room. Regulars come and go; the house takes a rake.
 // Cash games that scale up: one more opens after each later story table is cleared.
 const cashRoom = (id, needsCleared, name, short, city, buyIn, blinds, security, cap, roundPrice, theme) => ({ id, name, short, city, buyIn, blinds, security, grind: true, needsCleared, rake: { pct: .1, cap }, roundPrice, opps: [], theme, rewards: {} });
-VENUES.push({ id: 'tavern', name: "Lucky's Tavern: The Corner Table", short: "Lucky's Tavern", city: 'Hometown', buyIn: 150, blinds: [2, 5], security: 1, grind: true, needsCleared: 'backroom',
+VENUES.push({ id: 'tavern', name: "Lucky's Tavern: The Corner Table", short: "Lucky's Tavern", city: 'Hometown', buyIn: 300, blinds: [5, 10], security: 1, grind: true, needsCleared: 'backroom',
   rake: { pct: .1, cap: 15 }, roundPrice: 5, opps: [], theme: { felt: 0x3d5a2a, rail: 0x2a1408, bg: 0x0e0a07, light: 0xffc27a }, rewards: {} });
 VENUES.push(
   cashRoom('riverroom', 'river', 'The Delta Belle: Card Room', 'Riverboat Card Room', 'The Mississippi', 500, [5, 10], 1.3, 30, 15, { felt: 0x6b1f2a, rail: 0x2b1a10, bg: 0x0c1218, light: 0xffc98a }),
