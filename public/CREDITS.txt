@@ -16,4 +16,7 @@ Sound effects and music (CC0):
 Voices: synthesised with Kokoro-82M by hexgrad (Apache-2.0),
   via kokoro-onnx by thewh1teagle (MIT).
 
+Music: generated locally with ACE-Step 1.5 (MIT).
+  Stems separated locally with Demucs htdemucs (MIT).
+
 Thank you to everyone who shares their work for free.
