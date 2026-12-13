@@ -129,6 +129,15 @@ body[data-art=toon] .t2d-seat.turn{box-shadow:0 0 0 4px #ffd34d,0 0 26px #ffd34d
 #pot{top:auto}#board-info{transform:translate(-50%,-100%)}
 #art-switch{position:fixed;left:14px;bottom:14px;z-index:9;display:flex;gap:4px;align-items:center;background:#000b;padding:4px 6px;border-radius:10px;font-size:11px}#art-switch span{opacity:.7;margin:0 4px}
 #art-switch button.on{background:#c9a24a;color:#111}
+/* Wide screens: left column holds the hand history (top) and Kip's implant (below); the table centres in the space to its right (table2d.js reads --side). */
+:root{--side:0px}
+@media (min-width:901px){
+  :root{--side:350px}
+  #hist-wrap,#history{width:320px}#history{max-height:32vh}
+  #implant{left:14px;right:auto;bottom:60px;max-height:calc(100vh - 32vh - 160px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#2bff8866 #0004}
+  #gadgets{left:auto;right:14px;align-items:flex-end}
+  #actions,#pot,#board-info{left:calc(50% + var(--side) / 2)}
+}
 @media (max-width:900px){
   #implant{width:236px;font-size:11px;bottom:96px;right:8px;max-height:42vh;overflow-y:auto;padding:7px}#implant .ish.say{font-size:14px}
   #actions{gap:5px;padding:7px 8px;bottom:8px}#actions button{padding:8px 10px;font-size:14px}#raise-amt{width:96px}

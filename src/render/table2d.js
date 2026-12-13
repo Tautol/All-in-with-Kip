@@ -43,8 +43,9 @@ export class TableView {
   }
   // ---- layout ----
   resize() {
-    const top = 64, bottom = 86, w = innerWidth, h = innerHeight - top - bottom;
-    this.k = Math.min(w / W, h / H); this.ox = w / 2; this.oy = top + h / 2;
+    const side = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--side')) || 0; // left column (history + implant) on wide screens
+    const top = 64, bottom = 86, w = innerWidth - side, h = innerHeight - top - bottom;
+    this.k = Math.min(w / W, h / H); this.ox = side + w / 2; this.oy = top + h / 2;
     const s = this.stage.style; s.left = this.ox + 'px'; s.top = this.oy + 'px'; s.setProperty('--k', this.k + 'px');
     const rail = this.rail.style; rail.width = (2 * A + .5) * this.k + 'px'; rail.height = (2 * B + .5) * this.k + 'px';
     this.seats.forEach((st, i) => { const [x, z] = PORTRAIT[i]; Object.assign(st.el.style, { left: x * this.k + 'px', top: z * this.k + 'px' }); });
