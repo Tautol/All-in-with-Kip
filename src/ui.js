@@ -48,6 +48,7 @@ export function dialog(key, { overTable = false, from = 0, to = Infinity } = {})
       $('speaker').textContent = c?.name || ''; $('speaker').style.color = c?.color || '#ccc'; $('speaker').dataset.who = who;
       $('line').textContent = text; $('line').style.fontStyle = who === 'narr' ? 'italic' : 'normal';
       portrait(who);
+      if (opt?.art && !document.querySelector('#screen .scene-art')) $('screen').insertAdjacentHTML('beforeend', `<img class="scene-art" src="${BASE}${opt.art}" alt="">`); // stays until the backdrop changes
       const vid = `${key}_${i}`; if (voManifest.includes(vid)) playVoice(`${BASE}audio/vo/${vid}.mp3`, who === 'grey' ? who : null); else stopVoice();
       i++;
       if (opt?.choices) {

@@ -29,7 +29,7 @@ const fresh = () => ({ stage: 'new', bank: 0, gadgets: {}, active: {}, items: {}
 let S = load();
 function load() { try { const s = Object.assign(fresh(), JSON.parse(localStorage.getItem(SAVE))); const st = s.venues?.backroom?.stacks; if (st && 'kevin' in st) { st.tanner = st.kevin; delete st.kevin; } return s; } catch { return fresh(); } }
 function save() { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch {} }
-// ---------- the Buckinator: Kip's money printer runs in real time, everywhere, once revealed ----------
+// ---------- the Dollar Llama: Kip's money printer runs in real time, everywhere, once revealed ----------
 function printerCfg() { let ms = 10000, dale = 0, kip = 1; for (const [id, u] of Object.entries(PRINTER_UPGRADES)) if (S.pUp?.[id]) { if (u.ms) ms = Math.min(ms, u.ms); if (u.kip != null && u.dale >= dale) { dale = u.dale; kip = u.kip; } } return { ms, dale, kip, amt: dale + kip }; }
 const printerRate = () => { const c = printerCfg(); return `${c.dale ? money(c.dale) + ' to you + ' : ''}${money(c.kip)} to Kip every ${c.ms / 1000}s`; };
 function hudMoney() { if (players[0]) $('money').textContent = `Bankroll ${money(S.bank)} · At table ${money(players[0].chips)}`; }
@@ -585,7 +585,7 @@ async function hub() {
         ['kip', 'EVERY BRAIN UPGRADE MAKES IT SMARTER. BUY ENOUGH AND IT WILL PRESS THE BUTTONS FOR YOU. THEN YOU ARE MOSTLY DECORATIVE. YOU ARE USED TO THAT.'],
         ...(S.printer ? [['kip', 'AISLE THREE: THE SHIFT SURVIVAL KIT. THINGS THAT MAKE YOUR JOB SHORTER. DO NOT ASK WHERE THE CLONE COMES FROM. HE DOES NOT KNOW EITHER.']] : []),
         ['dale', 'Do you take returns?'], ['kip', 'I TAKE MONEY.']],
-      mint: () => [['kip', `THE ${PRINTER_NAME.toUpperCase()} TUNE-UP BAY. WHERE THE PRINTER GETS BETTER AND I GET RICHER.`],
+      mint: () => [['kip', `${PRINTER_NAME.toUpperCase()} TUNE-UP BAY. WHERE THE LLAMA GETS BETTER AND I GET RICHER. HE CALLS IT MINDFUL UPGRADING.`, { art: 'assets/art/dollar-llama.svg' }],
         ['kip', 'SPEED UPGRADES MAKE IT PRINT MORE OFTEN. OUTPUT UPGRADES MAKE IT PRINT MORE AT ONCE.'],
         ['kip', 'RIGHT NOW EVERY BUCK GOES TO ME. THAT IS NOT A BUG. THE FIRST OUTPUT UPGRADE ADDS A SECOND TRAY, SO YOU GET PAID TOO.'],
         ['kip', 'IT PRINTS WHENEVER THE GAME IS OPEN. EVEN WHILE YOU PLAY. EVEN WHILE YOU NAP AT THE TABLE, WHICH YOU DO.'],
