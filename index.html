@@ -4,10 +4,11 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>All In With Kip</title>
+<meta name="claude:search" content="A browser poker adventure game. You play Dale, a janitor who cheats at poker with an alien partner named Kip, using gadgets and an implant that gives advice. 3D card table with cartoon characters across several casino venues." />
 <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body>
-<canvas id="gl"></canvas>
+<div id="gl"></div>
 <div id="ui">
   <div id="hud" class="hidden">
     <div id="hud-left"><div id="venue-name"></div><div id="blinds"></div><div id="hist-wrap"><div id="history"></div><button id="hist-jump" class="small hidden">↓ Latest</button></div></div>
@@ -15,7 +16,7 @@
     <div id="hud-right"><div id="money"></div><button id="btn-bar" class="small">Order a drink</button> <button id="btn-round" class="small hidden">Buy a round</button> <button id="btn-leave" class="small">Cash out</button><div id="leave-menu" class="hidden"><button id="leave-now" class="small">Now (fold this hand)</button><button id="leave-after" class="small">After this hand</button></div></div>
   </div>
   <div id="labels"></div>
-  <div id="printer" class="hidden"><div class="pn">🖨 The Buckinator <span id="printer-rate"></span></div><div class="pbar"><div id="printer-fill"></div></div></div><div id="board-info"></div><div id="pot"></div>
+  <div id="printer" class="hidden"><div class="pn">🦙 The Dollar Llama <span id="printer-rate"></span></div><div class="pbar"><div id="printer-fill"></div></div></div><div id="board-info"></div><div id="pot"></div>
   <div id="implant" class="hidden"><div class="hdr"><span class="tw">▾</span> ◉ KIP'S IMPLANT<span id="implant-say"></span></div><div id="implant-body"></div></div>
   <div id="gadgets" class="hidden"></div>
   <div id="actions" class="hidden">

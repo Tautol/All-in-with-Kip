@@ -120,8 +120,8 @@ export const CLONE_REPORTS = [
   'Dale Two mopped the same hallway for eight hours. He seems happy. That is the scary part.',
 ];
 
-// Kip's broken alien money printer. Starts at $1 every 10 s; upgrades chain (needs = prior upgrade).
-export const PRINTER_NAME = 'The Buckinator';
+// Kip's broken alien money printer: a cybernetic llama in monk's robes that spits dollar bills. Starts at $1 every 10 s; upgrades chain (needs = prior upgrade).
+export const PRINTER_NAME = 'The Dollar Llama';
 // Speed upgrades set ms; quantity upgrades set who gets what per print (dale / kip). Base: $1 to Kip.
 export const PRINTER_UPGRADES = {
   tape:    { name: 'Space Duct Tape', price: 120, ms: 7000, desc: 'Holds the universe together. Mostly. Prints every 7 seconds.' },

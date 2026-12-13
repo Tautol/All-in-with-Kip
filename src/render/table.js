@@ -1,14 +1,20 @@
 import * as THREE from 'three';
 import { makeAtlas, cardGeo } from './cardAtlas.js';
 import { loadModel } from './models.js';
+import { feltTexture, leatherTexture, woodTexture, floorTexture, wallTexture, chipTextures, useThree } from './textures.js';
+useThree(THREE);
 // Fixed-camera poker table. Budget: < 60 draws, 2 lights created at boot, no shadows, pixel budget capped.
+class Ellipse3 extends THREE.Curve {
+  constructor(a, b, y) { super(); this.a = a; this.b = b; this.y = y; }
+  getPoint(t, out = new THREE.Vector3()) { const u = t * Math.PI * 2; return out.set(Math.cos(u) * this.a, this.y, Math.sin(u) * this.b); }
+}
 export const SEAT_POS = [ [0, 2.3], [-3.9, -0.3], [-2.5, -2.0], [0, -2.5], [2.5, -2.0], [3.6, -0.7] ];
 export class TableView {
   constructor(canvas) {
     this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.r.outputColorSpace = THREE.SRGBColorSpace;
     this.scene = new THREE.Scene(); this.scene.background = new THREE.Color(0x0d0f14);
-    this.scene.fog = new THREE.Fog(0x0d0f14, 9, 18);
+    this.scene.fog = new THREE.Fog(0x0d0f14, 11, 24);
     this.cam = new THREE.PerspectiveCamera(42, 1, 0.1, 50); this.cam.position.set(0, 6.4, 6.6); this.cam.lookAt(0, 0, 0.3);
     const hemi = new THREE.HemisphereLight(0xfff1d6, 0x303040, 1.6); this.scene.add(hemi);
     this.spot = new THREE.DirectionalLight(0xffe2b0, 1.6); this.spot.position.set(0, 8, 2); this.scene.add(this.spot);
@@ -35,19 +41,50 @@ export class TableView {
     this.cam.aspect = w / h; this.cam.fov = w / h < 1.5 ? 50 : 42; this.cam.updateProjectionMatrix(); this.dirty = true;
     this.onResize?.();
   }
+  // Table, floor and a low back wall. ~7 draws. Lighting for the floor/wall is baked into textures (unlit materials).
   buildTable() {
-    const felt = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, .12, 48).scale(4.2, 1, 2.4), new THREE.MeshLambertMaterial({ color: 0x1f6b45 }));
+    const A = 4.2, B = 2.4; // felt half-axes
+    const feltMat = new THREE.MeshLambertMaterial({ color: 0x1f6b45, map: feltTexture() });
+    const edgeMat = new THREE.MeshLambertMaterial({ color: 0x1f6b45 });
+    const felt = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, .12, 64).scale(A, 1, B), [edgeMat, feltMat, edgeMat]);
     felt.position.y = -.06; this.scene.add(felt);
-    const rail = new THREE.Mesh(new THREE.TorusGeometry(1, .07, 8, 64).rotateX(Math.PI / 2).scale(4.25, 2.2, 2.45), new THREE.MeshLambertMaterial({ color: 0x4a2a17 }));
-    rail.position.y = .02; this.scene.add(rail);
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x1a1412 }));
+    const ellipse = (a, b, y) => new Ellipse3(a, b, y);
+    const rail = new THREE.Mesh(new THREE.TubeGeometry(ellipse(A + .16, B + .16, .06), 160, .19, 12, true),
+      new THREE.MeshPhongMaterial({ color: 0x4a2a17, map: leatherTexture(), shininess: 38, specular: 0x2a2018 }));
+    this.scene.add(rail);
+    const woodMat = new THREE.MeshLambertMaterial({ color: 0x6a4024, map: woodTexture() });
+    const trim = new THREE.Mesh(new THREE.TubeGeometry(ellipse(A - .02, B - .02, .01), 160, .05, 6, true), woodMat); this.scene.add(trim);
+    const apron = new THREE.Mesh(new THREE.CylinderGeometry(1, .92, .7, 64, 1, true).scale(A + .3, 1, B + .3), new THREE.MeshLambertMaterial({ color: 0x24140b, map: woodTexture() }));
+    apron.position.y = -.4; this.scene.add(apron);
+    // Floor: vertex colours bake a soft light pool under the table.
+    const fg = new THREE.PlaneGeometry(44, 44, 22, 22).rotateX(-Math.PI / 2); const pos = fg.attributes.position, col = [];
+    for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), z = pos.getZ(i) - 1.5; const d = Math.sqrt(x * x / 1.6 + z * z); const k = .8 * Math.max(.14, 1 - d / 11) ** 1.5; col.push(k, k * .96, k * .9); }
+    fg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    const floor = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ vertexColors: true, map: floorTexture() }));
     floor.position.y = -1.1; this.scene.add(floor);
-    this.felt = felt; this.rail = rail;
+    const wall = new THREE.Mesh(new THREE.CylinderGeometry(8.5, 8.5, 6, 48, 1, true, Math.PI * .5, Math.PI), new THREE.MeshBasicMaterial({ side: THREE.BackSide, map: wallTexture() }));
+    wall.scale.z = .85; wall.position.set(0, 1.9, .5); this.scene.add(wall);
+    this.felt = felt; this.feltMat = feltMat; this.edgeMat = edgeMat; this.rail = rail; this.floor = floor; this.wall = wall; this.style = null;
   }
-  setTheme(t) { this.felt.material.color.set(t.felt); this.rail.material.color.set(t.rail); this.scene.background.set(t.bg); this.scene.fog.color.set(t.bg); this.spot.color.set(t.light ?? 0xffe2b0); this.dirty = true; }
+  // Venue id -> room style (cash rooms share the look of their story table).
+  static STYLE = { backroom: 'backroom', tavern: 'tavern', freeroll: 'tavern', river: 'river', riverroom: 'river', ac: 'ac', acroom: 'ac', vegas: 'vegas', vegasroom: 'vegas' };
+  setTheme(t, venueId) {
+    this.feltMat.color.set(t.felt); this.edgeMat.color.set(t.felt).multiplyScalar(.6); this.rail.material.color.set(t.rail);
+    this.scene.background.set(t.bg); this.scene.fog.color.set(t.bg); this.spot.color.set(t.light ?? 0xffe2b0);
+    const style = TableView.STYLE[venueId] || 'default';
+    if (style !== this.style) {
+      this.style = style;
+      for (const [m, make] of [[this.floor, floorTexture], [this.wall, wallTexture]]) { m.material.map?.dispose(); m.material.map = make(style); m.material.needsUpdate = true; }
+    }
+    this.dirty = true;
+  }
+  // One instanced draw for every chip. A small shader tweak paints white edge stripes / top inlay over each chip's colour.
   buildChips() {
-    const g = new THREE.CylinderGeometry(.11, .11, .04, 12); const m = new THREE.MeshLambertMaterial({ color: 0xffffff });
-    const im = new THREE.InstancedMesh(g, m, 400); im.count = 0; this.scene.add(im); return im;
+    const g = new THREE.CylinderGeometry(.11, .11, .04, 20); const [side, top] = chipTextures();
+    const mk = map => { const m = new THREE.MeshLambertMaterial({ color: 0xffffff, map });
+      m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '').replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.93,.92,.88), texture2D(map, vMapUv).r);'); };
+      return m; };
+    const im = new THREE.InstancedMesh(g, [mk(side), mk(top), mk(top)], 400); im.count = 0; this.scene.add(im); return im;
   }
   // Placeholder low-poly figure: one merged-ish group per seat (2 draws). Replaced by Meshy models later.
   makeFigure(x, z, i) {
