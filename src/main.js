@@ -17,6 +17,7 @@ const CLONE_MS = 4600; let cloneUntil = 0; // a normal shift is ~18 s; Dale Two 
 // Hover help for Read the Table labels.
 const mcTier = () => Object.values(MC_PARTS).filter(k => S.items[k]).length;
 import { BARKS } from './game/story.js';
+import { chatter, chatterReset } from './game/chatter.js';
 const pickOne = a => Array.isArray(a) ? a[Math.floor(Math.random() * a.length)] : a;
 const barkFor = (p, kind) => p.reg ? pickOne(kind === 'win' ? REG_WIN : REG_BUST) : pickOne(BARKS[p.key]?.[kind]);
 import { $, dialog, toast, screen, setBackdrop, hideScreen, money, setPortraitProvider } from './ui.js';
@@ -286,6 +287,7 @@ function newRegular(seat) {
 // ---------- one table session ----------
 async function session(v, opts = {}) {
   venue = v; oppStats = {}; tutorial = opts.tutorial || 0; heat = 0; addHeat(0); handNo = 0; $('history').innerHTML = '';
+  chatterReset();
   blinds = { sb: v.blinds[0], bb: v.blinds[1], rake: v.rake };
   view.setTheme(v.theme, v.id); hideScreen(); setBackdrop(null);
   setLoop('amb', v.id === 'river' ? 'sfx/riverboat_ambience_loop' : v.id === 'backroom' ? 'sfx/apartment_rain_loop' : 'sfx/casino_ambience_loop', .18); setLoop('music', 'music/lounge', .22);
@@ -471,6 +473,7 @@ function onEvent(type, d) {
     histAdd(d.h.street, p, { fold: 'folds', check: 'checks', call: `calls ${money(p.bet)}`, raise: `raises to ${money(a.to)}`, bet: `bets ${money(a.to)}`, allin: `goes all in (${money(p.bet)})` }[a.type]); if (a.type !== 'fold' && a.type !== 'check') sfx.chip();
     if (a.type === 'fold') { cardMeshes.get(p.id)?.forEach(m => m && (m.visible = false)); view.dirty = true; }
     chipPiles(d.h); refreshLabels();
+    if (!rush && !tutorial) chatter(view, p, a, gameplay.fast);
   } else if (type === 'result') {
     view.cards.forEach(m => { if (m.userData.board) m.userData.board = 0; });
     if (d.showdown) for (const p of d.seats) if (!p.folded) cardMeshes.get(p.id)?.forEach((m, j) => m && view.setCardFace(m, p.hole[j]));
