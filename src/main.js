@@ -17,6 +17,7 @@ const CLONE_MS = 4600; let cloneUntil = 0; // a normal shift is ~18 s; Dale Two 
 // Hover help for Read the Table labels.
 const mcTier = () => Object.values(MC_PARTS).filter(k => S.items[k]).length;
 import { BARKS } from './game/story.js';
+import { chatter, chatterReset } from './game/chatter.js';
 const pickOne = a => Array.isArray(a) ? a[Math.floor(Math.random() * a.length)] : a;
 const barkFor = (p, kind) => p.reg ? pickOne(kind === 'win' ? REG_WIN : REG_BUST) : pickOne(BARKS[p.key]?.[kind]);
 import { $, dialog, toast, screen, setBackdrop, hideScreen, money, setPortraitProvider } from './ui.js';
@@ -29,7 +30,7 @@ const fresh = () => ({ stage: 'new', bank: 0, gadgets: {}, active: {}, items: {}
 let S = load();
 function load() { try { const s = Object.assign(fresh(), JSON.parse(localStorage.getItem(SAVE))); const st = s.venues?.backroom?.stacks; if (st && 'kevin' in st) { st.tanner = st.kevin; delete st.kevin; } return s; } catch { return fresh(); } }
 function save() { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch {} }
-// ---------- the Buckinator: Kip's money printer runs in real time, everywhere, once revealed ----------
+// ---------- the Dollar Llama: Kip's money printer runs in real time, everywhere, once revealed ----------
 function printerCfg() { let ms = 10000, dale = 0, kip = 1; for (const [id, u] of Object.entries(PRINTER_UPGRADES)) if (S.pUp?.[id]) { if (u.ms) ms = Math.min(ms, u.ms); if (u.kip != null && u.dale >= dale) { dale = u.dale; kip = u.kip; } } return { ms, dale, kip, amt: dale + kip }; }
 const printerRate = () => { const c = printerCfg(); return `${c.dale ? money(c.dale) + ' to you + ' : ''}${money(c.kip)} to Kip every ${c.ms / 1000}s`; };
 function hudMoney() { if (players[0]) $('money').textContent = `Bankroll ${money(S.bank)} · At table ${money(players[0].chips)}`; }
@@ -286,6 +287,7 @@ function newRegular(seat) {
 // ---------- one table session ----------
 async function session(v, opts = {}) {
   venue = v; oppStats = {}; tutorial = opts.tutorial || 0; heat = 0; addHeat(0); handNo = 0; $('history').innerHTML = '';
+  chatterReset();
   blinds = { sb: v.blinds[0], bb: v.blinds[1], rake: v.rake };
   view.setTheme(v.theme, v.id); hideScreen(); setBackdrop(null);
   setLoop('amb', v.id === 'river' ? 'sfx/riverboat_ambience_loop' : v.id === 'backroom' ? 'sfx/apartment_rain_loop' : 'sfx/casino_ambience_loop', .18); setLoop('music', 'music/lounge', .22);
@@ -300,6 +302,10 @@ async function session(v, opts = {}) {
   buildLabels(); refreshLabels(); chipPiles(null);
   for (const id of ['hud']) $(id).classList.remove('hidden');
   $('gadgets').classList.toggle('hidden', !!tutorial); renderGadgets(); drawRanks(null);
+  // Suspicion meter: hidden until Dale owns a cheating gadget (anything that can raise suspicion). Kip explains it the first time.
+  const cheats = Object.entries(GADGETS).some(([id, d]) => d.heat > 0 && S.gadgets[id]);
+  $('sus').classList.toggle('hidden', !cheats);
+  if (cheats && !S.susSeen) { S.susSeen = true; save(); await dialog('sus_intro', { overTable: true }); }
   $('venue-name').textContent = v.name; $('btn-leave').classList.toggle('hidden', !!tutorial);
   // Lucky's: buy the table a round. Paid from bankroll (or table chips). Lowers suspicion, makes regulars sloppy for a few hands.
   // Bartender: a drink (Distraction Kit) arrives 3 hands after you order it.
@@ -471,6 +477,7 @@ function onEvent(type, d) {
     histAdd(d.h.street, p, { fold: 'folds', check: 'checks', call: `calls ${money(p.bet)}`, raise: `raises to ${money(a.to)}`, bet: `bets ${money(a.to)}`, allin: `goes all in (${money(p.bet)})` }[a.type]); if (a.type !== 'fold' && a.type !== 'check') sfx.chip();
     if (a.type === 'fold') { cardMeshes.get(p.id)?.forEach(m => m && (m.visible = false)); view.dirty = true; }
     chipPiles(d.h); refreshLabels();
+    if (!rush && !tutorial) chatter(view, p, a, gameplay.fast);
   } else if (type === 'result') {
     view.cards.forEach(m => { if (m.userData.board) m.userData.board = 0; });
     if (d.showdown) for (const p of d.seats) if (!p.folded) cardMeshes.get(p.id)?.forEach((m, j) => m && view.setCardFace(m, p.hole[j]));
@@ -585,7 +592,7 @@ async function hub() {
         ['kip', 'EVERY BRAIN UPGRADE MAKES IT SMARTER. BUY ENOUGH AND IT WILL PRESS THE BUTTONS FOR YOU. THEN YOU ARE MOSTLY DECORATIVE. YOU ARE USED TO THAT.'],
         ...(S.printer ? [['kip', 'AISLE THREE: THE SHIFT SURVIVAL KIT. THINGS THAT MAKE YOUR JOB SHORTER. DO NOT ASK WHERE THE CLONE COMES FROM. HE DOES NOT KNOW EITHER.']] : []),
         ['dale', 'Do you take returns?'], ['kip', 'I TAKE MONEY.']],
-      mint: () => [['kip', `THE ${PRINTER_NAME.toUpperCase()} TUNE-UP BAY. WHERE THE PRINTER GETS BETTER AND I GET RICHER.`],
+      mint: () => [['kip', `${PRINTER_NAME.toUpperCase()} TUNE-UP BAY. WHERE THE LLAMA GETS BETTER AND I GET RICHER. HE CALLS IT MINDFUL UPGRADING.`, { art: 'assets/art/dollar-llama.svg' }],
         ['kip', 'SPEED UPGRADES MAKE IT PRINT MORE OFTEN. OUTPUT UPGRADES MAKE IT PRINT MORE AT ONCE.'],
         ['kip', 'RIGHT NOW EVERY BUCK GOES TO ME. THAT IS NOT A BUG. THE FIRST OUTPUT UPGRADE ADDS A SECOND TRAY, SO YOU GET PAID TOO.'],
         ['kip', 'IT PRINTS WHENEVER THE GAME IS OPEN. EVEN WHILE YOU PLAY. EVEN WHILE YOU NAP AT THE TABLE, WHICH YOU DO.'],

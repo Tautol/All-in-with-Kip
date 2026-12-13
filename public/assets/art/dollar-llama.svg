@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 440" role="img" aria-label="The Dollar Llama: a cybernetic llama in saffron and maroon robes, dollar bills pouring from its mouth">
+  <defs>
+    <radialGradient id="halo" cx="50%" cy="40%" r="55%"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+    <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2e6cf"/><stop offset="1" stop-color="#cdbb98"/></linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dfe7ee"/><stop offset=".5" stop-color="#8a98a6"/><stop offset="1" stop-color="#4c5662"/></linearGradient>
+    <linearGradient id="maroon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8e2633"/><stop offset="1" stop-color="#5a141e"/></linearGradient>
+    <linearGradient id="saffron" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc24a"/><stop offset="1" stop-color="#e08a12"/></linearGradient>
+    <g id="bill"><rect x="-22" y="-11" width="44" height="22" rx="2" fill="#9fd89a" stroke="#2f6b35" stroke-width="2"/><rect x="-17" y="-7" width="34" height="14" rx="1" fill="none" stroke="#2f6b35" stroke-width="1"/><circle r="5.5" fill="#cdeec6" stroke="#2f6b35" stroke-width="1"/><text y="4" font-family="Georgia,serif" font-size="10" font-weight="bold" text-anchor="middle" fill="#2f6b35">$</text></g>
+  </defs>
+  <circle cx="200" cy="170" r="190" fill="url(#halo)"/>
+  <!-- robes: maroon body wrap with saffron sash over one shoulder -->
+  <path d="M70 440 C 80 330 130 290 200 285 C 270 290 320 330 330 440 Z" fill="url(#maroon)"/>
+  <path d="M120 300 C 170 330 230 380 270 440 L 220 440 C 190 395 150 350 100 318 Z" fill="url(#saffron)"/>
+  <path d="M110 330 C 160 350 210 400 230 440" stroke="#b86a0a" stroke-width="3" fill="none" opacity=".6"/>
+  <path d="M290 330 C 280 370 275 400 280 440" stroke="#3d0d14" stroke-width="4" fill="none" opacity=".5"/>
+  <!-- neck: half fur, half chrome with cables -->
+  <path d="M160 300 L 165 190 L 235 190 L 240 300 Z" fill="url(#fur)"/>
+  <path d="M200 192 L 235 190 L 240 300 L 200 300 Z" fill="url(#metal)"/>
+  <g stroke="#2b3440" stroke-width="2" fill="none"><path d="M205 215 H 236"/><path d="M205 240 H 238"/><path d="M205 265 H 239"/></g>
+  <path d="M212 200 C 220 230 205 250 218 290" stroke="#5dffa8" stroke-width="3" fill="none"/>
+  <circle cx="226" cy="228" r="3" fill="#5dffa8"/><circle cx="226" cy="254" r="3" fill="#ff5a5a"/>
+  <!-- ears: one fur, one antenna -->
+  <path d="M150 110 C 135 70 140 45 152 40 C 165 55 170 85 170 108 Z" fill="url(#fur)" stroke="#a8946f" stroke-width="2"/>
+  <path d="M152 52 C 158 70 162 88 163 104" stroke="#d99a9a" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M240 108 L 252 48" stroke="url(#metal)" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="253" cy="44" r="9" fill="#5dffa8" stroke="#1d6b47" stroke-width="2"/>
+  <!-- head -->
+  <path d="M135 150 C 130 100 165 85 200 85 C 240 85 270 100 265 150 C 262 175 250 185 245 195 L 155 195 C 148 185 137 172 135 150 Z" fill="url(#fur)" stroke="#a8946f" stroke-width="2"/>
+  <!-- fluffy topknot -->
+  <g fill="#fbf4e6" stroke="#c8b68f" stroke-width="2"><circle cx="175" cy="88" r="16"/><circle cx="200" cy="80" r="18"/><circle cx="225" cy="88" r="16"/></g>
+  <!-- right half of face is a chrome plate -->
+  <path d="M200 92 C 240 92 266 104 264 150 C 262 172 252 183 246 195 L 200 195 Z" fill="url(#metal)" stroke="#3a434e" stroke-width="2"/>
+  <g fill="#2b3440"><circle cx="210" cy="104" r="2.5"/><circle cx="254" cy="118" r="2.5"/><circle cx="258" cy="168" r="2.5"/><circle cx="210" cy="186" r="2.5"/></g>
+  <!-- eyes: calm closed fur eye, glowing visor eye -->
+  <path d="M158 138 Q 172 146 186 138" stroke="#3b2a1a" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M160 128 Q 172 124 184 129" stroke="#3b2a1a" stroke-width="2" fill="none" opacity=".5"/>
+  <rect x="212" y="126" width="40" height="18" rx="9" fill="#0f1a14" stroke="#1d6b47" stroke-width="2"/>
+  <ellipse cx="232" cy="135" rx="12" ry="5" fill="#5dffa8"/><ellipse cx="236" cy="133" rx="3" ry="2" fill="#eafff3"/>
+  <!-- third-eye bindi (a coin) -->
+  <circle cx="200" cy="112" r="7" fill="#ffd34d" stroke="#a87a0c" stroke-width="2"/><text x="200" y="116" font-family="Georgia,serif" font-size="9" font-weight="bold" text-anchor="middle" fill="#7a5506">$</text>
+  <!-- muzzle, open, bills pouring out -->
+  <path d="M165 165 C 165 150 235 150 235 165 L 238 200 C 238 222 162 222 162 200 Z" fill="#e9dcc2" stroke="#a8946f" stroke-width="2"/>
+  <path d="M200 158 C 220 158 235 160 235 165 L 238 200 C 238 212 220 219 200 220 Z" fill="#aab5c0" stroke="#3a434e" stroke-width="2"/>
+  <ellipse cx="185" cy="170" rx="5" ry="3" fill="#5a4630"/><ellipse cx="215" cy="170" rx="5" ry="3" fill="#2b3440"/>
+  <path d="M172 195 Q 200 215 228 195 L 226 206 Q 200 224 174 206 Z" fill="#2a0f12"/>
+  <g>
+    <use href="#bill" transform="translate(200 214) rotate(-6)"/>
+    <use href="#bill" transform="translate(176 240) rotate(-28)"/>
+    <use href="#bill" transform="translate(226 246) rotate(22)"/>
+    <use href="#bill" transform="translate(150 276) rotate(-48)"/>
+    <use href="#bill" transform="translate(205 280) rotate(8)"/>
+    <use href="#bill" transform="translate(258 288) rotate(40)"/>
+    <use href="#bill" transform="translate(118 318) rotate(-20)"/>
+    <use href="#bill" transform="translate(290 334) rotate(-35)"/>
+    <use href="#bill" transform="translate(84 372) rotate(30)"/>
+    <use href="#bill" transform="translate(320 388) rotate(14)"/>
+  </g>
+  <!-- prayer beads (mala) of coins around the neck -->
+  <g fill="#ffd34d" stroke="#a87a0c" stroke-width="1.5">
+    <circle cx="150" cy="296" r="6"/><circle cx="162" cy="306" r="6"/><circle cx="176" cy="313" r="6"/><circle cx="224" cy="313" r="6"/><circle cx="238" cy="306" r="6"/><circle cx="250" cy="296" r="6"/>
+  </g>
+</svg>

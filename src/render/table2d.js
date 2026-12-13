@@ -1,7 +1,7 @@
 // 2D poker table: plain HTML/CSS + SVG portraits, no WebGL. Same API as the old 3D TableView so main.js barely changes.
 // Layout works in table units (a vertical oval); one scale factor maps units to pixels, so it fits narrow windows.
 import { CHARS } from '../game/data.js';
-import { drawAtlas, COLS, ROWS } from './cardArt.js';
+import { drawAtlas, COLS, ROWS, backIndex } from './cardArt.js';
 import { feltTexture, floorTexture, wallTexture } from './textures.js';
 import { portraitURL, ART_STYLES } from './portraits.js';
 
@@ -43,8 +43,9 @@ export class TableView {
   }
   // ---- layout ----
   resize() {
-    const top = 64, bottom = 86, w = innerWidth, h = innerHeight - top - bottom;
-    this.k = Math.min(w / W, h / H); this.ox = w / 2; this.oy = top + h / 2;
+    const side = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--side')) || 0; // left column (history + implant) on wide screens
+    const top = 64, bottom = 86, w = innerWidth - side, h = innerHeight - top - bottom;
+    this.k = Math.min(w / W, h / H); this.ox = side + w / 2; this.oy = top + h / 2;
     const s = this.stage.style; s.left = this.ox + 'px'; s.top = this.oy + 'px'; s.setProperty('--k', this.k + 'px');
     const rail = this.rail.style; rail.width = (2 * A + .5) * this.k + 'px'; rail.height = (2 * B + .5) * this.k + 'px';
     this.seats.forEach((st, i) => { const [x, z] = PORTRAIT[i]; Object.assign(st.el.style, { left: x * this.k + 'px', top: z * this.k + 'px' }); });
@@ -62,6 +63,7 @@ export class TableView {
   setTheme(t, venueId) {
     const s = this.host.style; s.setProperty('--felt', hex(t.felt)); s.setProperty('--rail', hex(t.rail)); s.setProperty('--bg', hex(t.bg)); s.setProperty('--lamp', hex(t.light ?? 0xffe2b0));
     const room = ROOM[venueId] || 'default';
+    this.back = backIndex(room); // each venue has its own card back
     if (room !== this.room) { this.room = room; s.setProperty('--floor', `url(${canvasURL(floorTexture(room))})`); s.setProperty('--wall', `url(${canvasURL(wallTexture(room))})`); }
   }
   // ---- seats ----
@@ -82,8 +84,8 @@ export class TableView {
   // ---- cards ----
   clearCards() { for (const c of this.pool) c.visible = false; this.cards = []; }
   face(c, id, mat) {
-    const i = id, col = i % COLS, row = Math.floor(i / COLS);
-    c.el.style.backgroundPosition = `${col / (COLS - 1) * 100}% ${row / (ROWS - 1) * 100}%`;
+    const i = id === 52 ? this.back ?? 52 : id, col = i % COLS, row = Math.floor(i / COLS);
+    c.el.style.backgroundSize = `${COLS * 100}% ${ROWS * 100}%`; c.el.style.backgroundPosition = `${col / (COLS - 1) * 100}% ${row / (ROWS - 1) * 100}%`;
     c.el.classList.toggle('partner', mat === 'partner'); c.el.classList.toggle('peek', mat === 'peek');
   }
   place(c, x, z, ms = 260, delay = 0) {
