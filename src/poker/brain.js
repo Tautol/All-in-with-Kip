@@ -95,6 +95,12 @@ export function advise(human, v, ctx) {
   // After the flop, Kip's hand is a real rival at showdown: Dale's win chance counts it (and Kip's counts Dale's), so the two add up to the team's picture.
   const kipRival = kipIn && h.board.length >= 3 && live.length > 0;
   let eq = live.length ? equityVs(human.hole, h.board, kipRival ? [...oppSpec, { known: kip.hole, range: 1 }] : oppSpec, dead, 700, rng, fut) : 1;
+  // Kip all-in for less than the others: he can only win the small main pot. The side pot (and every future bet) is just Dale vs the table,
+  // so weight the two pots by size instead of letting Kip's tiny stake scare Dale off a value bet.
+  if (kipRival && kip.allIn && v.pot > 0) {
+    const cap = kip.total, main = h.seats.reduce((a, q) => a + Math.min(q.total || 0, cap), 0);
+    if (main < v.pot) { const side = equityVs(human.hole, h.board, oppSpec, dead, 700, rng, fut), mf = main / v.pot; eq = mf * eq + (1 - mf) * side; }
+  }
   const potOdds = v.toCall / (v.pot + v.toCall || 1);
   const canRaise = human.chips > v.toCall;
   const f = brain.position && ctx.pos ? ctx.pos.f : 1;
@@ -121,7 +127,7 @@ export function advise(human, v, ctx) {
 
   // Core decision
   let act, kind = null;
-  const valueBar = Math.min(.9, .7 * f + readAdj), callBar = Math.max(potOdds + .12, 1 / (nOpp + 1) * 1.3) * f + readAdj;
+  const valueBar = Math.min(.9, (nOpp === 1 ? .6 : .7) * f + readAdj), callBar = Math.max(potOdds + .12, 1 / (nOpp + 1) * 1.3) * f + readAdj;
   if (eq > valueBar && canRaise) { kind = eq > .8 ? 'value-big' : 'value'; act = { type: 'raise' }; why.push(`YOU WIN ${pctS(eq)} OF THE TIME HERE. YOU ARE PROBABLY AHEAD, SO BUILD THE POT.`); }
   else if (eq > callBar && canRaise && !v.toCall) { kind = 'value'; act = { type: 'raise' }; why.push(`${pctS(eq)} IS BETTER THAN YOUR FAIR SHARE AGAINST ${nOpp} PLAYER${nOpp > 1 ? 'S' : ''}. A BET GETS PAID BY WORSE HANDS.`); }
   else if (eq >= potOdds * f + Math.max(0, readAdj) && v.toCall) { act = { type: 'call' }; why.push(`YOUR WIN CHANCE (${pctS(eq)}) BEATS YOUR POT ODDS (${pctS(potOdds)}). CALLING MAKES MONEY OVER TIME.`); }
