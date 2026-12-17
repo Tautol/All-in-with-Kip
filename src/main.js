@@ -491,7 +491,9 @@ function onEvent(type, d) {
     const w = []; for (const x of d.winners) { const e = w.find(y => y.p === x.p); if (e) e.amt += x.amt; else w.push({ ...x }); } const txt = w.map(x => `${x.p.name.replace(' (you)', '')} wins ${money(x.amt)}${d.showdown ? ' · ' + category(x.p.score) : ''}`).join('<br>');
     for (const x of w) histAdd(4, x.p, `wins ${money(x.amt)}${d.showdown ? ' (' + category(x.p.score) + ')' : ''}`);
     $('board-info').innerHTML = txt; setTimeout(() => $('board-info').innerHTML = '', gameplay.fast ? 1200 : 2600);
-    if (w.some(x => x.p.isHuman)) sfx.win(); else if (w.some(x => x.p.isKip)) sfx.kipWin(); else if (!players[0].folded) sfx.lose();
+    // Win sounds only for a real profit on the hand (won more than put in), not for a returned side pot or a chop.
+    const net = q => (w.find(x => x.p === q)?.amt || 0) - (q?.total || 0), dale = players[0], kp = players.find(q => q.isKip);
+    if (net(dale) > 0) sfx.win(); else if (kp && net(kp) > 0) sfx.kipWin(); else if (!dale.folded && net(dale) < 0) sfx.lose();
     for (const x of w) if (!x.p.isHuman && !x.p.isKip && x.amt > d.blinds.bb * 10) { const b = barkFor(x.p, 'win'); if (b) setAct(x.p, b); }
     if (d.rake) histAdd(4, { name: 'The house', key: null }, `takes ${money(d.rake)} rake`);
     for (const p of players) p.bet = 0; chipPiles(null); refreshLabels();
