@@ -94,7 +94,7 @@ export function advise(human, v, ctx) {
   const fut = ctx.next != null && h.board.length < 5 ? [ctx.next] : [];
   // After the flop, Kip's hand is a real rival at showdown: Dale's win chance counts it (and Kip's counts Dale's), so the two add up to the team's picture.
   const kipRival = kipIn && h.board.length >= 3 && live.length > 0;
-  const eq = live.length ? equityVs(human.hole, h.board, kipRival ? [...oppSpec, { known: kip.hole, range: 1 }] : oppSpec, dead, 700, rng, fut) : 1;
+  let eq = live.length ? equityVs(human.hole, h.board, kipRival ? [...oppSpec, { known: kip.hole, range: 1 }] : oppSpec, dead, 700, rng, fut) : 1;
   const potOdds = v.toCall / (v.pot + v.toCall || 1);
   const canRaise = human.chips > v.toCall;
   const f = brain.position && ctx.pos ? ctx.pos.f : 1;
@@ -181,6 +181,13 @@ export function advise(human, v, ctx) {
       why.push(`KIP RAISED TO BUILD THE POT FOR YOU. YOUR HAND IS BETTER THAN HIS (${pctS(eq)} VS ${pctS(kipEq)}). HIS CHIPS ARE TEAM CHIPS: CALL.`);
     }
   }
+  // Only Dale and Kip are left: the pot is the team's whichever of them wins. Show the real head-to-head odds and check it down.
+  // Betting into Kip just makes him fold (soft-play), which costs suspicion and wins nothing.
+  if (kipIn && !live.length) {
+    eq = equityVs(human.hole, h.board, [{ known: kip.hole, range: 1 }], [], 500, rng, fut); kipEq = 1 - eq; warn = 0; kind = null; why.length = 0;
+    act = { type: v.toCall ? 'call' : 'check' };
+    why.push(`ONLY YOU AND KIP ARE LEFT. THE POT IS THE TEAM'S EITHER WAY. ${v.toCall ? 'CALL' : 'CHECK'} IT DOWN. BETTING INTO KIP ONLY MAKES HIM FOLD, AND THAT LOOKS SUSPICIOUS.`);
+  }
   // Lens: what does the visible card do?
   let peekWarn = 0, peekBeat = null;
   if (pk && h.board.length >= 3) {
@@ -195,7 +202,7 @@ export function advise(human, v, ctx) {
 
   // EV Coach: rough single-street EVs and a mixed strategy
   let ev = null, mix = null;
-  if (brain.ev && h.street > 0) {
+  if (brain.ev && h.street > 0 && live.length) {
     // Fold equity: everyone has to fold. Someone who already bet folds to a raise far less often; stations barely fold at all.
     const fe = profs.reduce((m, x) => m * x.prof.fold, 1) * .85 * (v.toCall ? .5 : 1) * (noBluff ? 0 : 1);
     const sz = size(kind || (eq > .5 ? 'value' : 'bluff')), r = sz.to - human.bet, fe2 = Math.min(.85, fe * (.6 + .6 * (sz.frac ?? .66)));
