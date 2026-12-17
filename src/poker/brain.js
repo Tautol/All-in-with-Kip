@@ -46,10 +46,21 @@ export function profile(p, st) {
   return { vpip: vp, pfr, agg, label, fold, hands: n, confident: n >= 10, shown, bluffs };
 }
 // The range we put an opponent on this hand, from what they've done.
-function oppRange(p, prof) {
+// What a player did earlier in this hand, from the engine's action log (Range Vision).
+const AGG = ['raise', 'bet', 'allin'];
+export function line(p, h) {
+  const log = h.log || [], mine = log.filter(e => e.p === p.id);
+  const pfa = [...log].reverse().find(e => e.street === 0 && AGG.includes(e.a))?.p === p.id;
+  const betPost = mine.some(e => e.street > 0 && AGG.includes(e.a));
+  const checkRaise = [1, 2, 3].some(s => { const m = mine.filter(e => e.street === s); const c = m.findIndex(e => e.a === 'check'); return c >= 0 && m.slice(c + 1).some(e => AGG.includes(e.a)); });
+  const gaveUp = pfa && !betPost && mine.some(e => e.street > 0 && e.a === 'check'); // raised pre-flop, then checked and never bet again
+  return { pfa, checkRaise, gaveUp };
+}
+function oppRange(p, prof, h) {
   let r = 1;
   if (p.hand?.raisedPre) r = Math.max(.04, prof.pfr); else if (p.hand?.vpip) r = Math.max(.08, prof.vpip);
   if (p.hand?.betPost) r *= .6; // bet or raised after the flop: narrower, stronger
+  if (h && line(p, h).checkRaise) r *= .5; // check-raised: almost always a big hand
   return Math.min(1, r);
 }
 
@@ -89,7 +100,7 @@ export function advise(human, v, ctx) {
   const pk = ctx.peek?.live ? ctx.peek : null;
   const dead = [...(kip?.hole || []), ...(ctx.peek && !pk ? [ctx.peek.card] : [])];
   const profs = live.map(o => ({ o, prof: brain.reads ? profile(o.p, o.stats) : profile(o.p, null) })); // without Read the Table, everyone looks like an average player
-  const oppSpec = profs.map(({ o, prof }) => ({ known: pk && pk.pid === o.p.id ? [pk.card] : [], range: brain.ranges ? oppRange(o.p, prof) : 1 }));
+  const oppSpec = profs.map(({ o, prof }) => ({ known: pk && pk.pid === o.p.id ? [pk.card] : [], range: brain.ranges ? oppRange(o.p, prof, h) : 1 }));
   // Deck Tracker: the next board card is known (pre-flop: the first flop card).
   const fut = ctx.next != null && h.board.length < 5 ? [ctx.next] : [];
   // After the flop, Kip's hand is a real rival at showdown: Dale's win chance counts it (and Kip's counts Dale's), so the two add up to the team's picture.
@@ -109,6 +120,15 @@ export function advise(human, v, ctx) {
 
   // Reads: who are we up against?
   let readAdj = 0, noBluff = false;
+  // Range Vision: read the betting line. A pre-flop raiser who checks usually missed (unless they're the trapping kind).
+  const lineWhy = [];
+  if (brain.ranges && h.street > 0) for (const { o, prof } of profs) {
+    const ln = line(o.p, h), nm = (o.p.name || 'THEY').split(' (')[0].toUpperCase();
+    if (ln.checkRaise) lineWhy.push(`${nm} CHECK-RAISED. THAT IS USUALLY A BIG HAND.`);
+    else if (ln.gaveUp) { const trappy = prof.label === 'ROCK' || prof.label === 'TIGHT-AGGRESSIVE';
+      readAdj -= trappy ? .02 : .05;
+      lineWhy.push(trappy ? `${nm} RAISED BEFORE THE FLOP, THEN CHECKED. USUALLY A MISS, BUT ${prof.label}S LIKE TO TRAP. BET, BUT DON'T GO CRAZY.` : `${nm} RAISED BEFORE THE FLOP, THEN CHECKED. THEY PROBABLY MISSED. A BET OFTEN TAKES IT.`); }
+  }
   if (brain.reads && profs.length) {
     const stations = profs.filter(x => x.prof.label === 'CALLING STATION' || x.prof.label === 'MANIAC').length;
     const aggressor = profs.find(x => x.o.p.hand?.betThisStreet);
@@ -171,6 +191,7 @@ export function advise(human, v, ctx) {
   if (fut.length && h.street > 0) why.push('DECK TRACKER: YOUR WIN CHANCE ALREADY COUNTS THE NEXT CARD.');
   if (brain.position && ctx.pos && f !== 1) why.push(f < 1 ? `${ctx.pos.name}: YOU CAN PLAY LOOSER HERE.` : `${ctx.pos.name}: PLAY TIGHTER HERE.`);
   if (brain.reads && readAdj > 0) why.push('THE BETTOR PLAYS TIGHT. THEIR BETS MEAN STRENGTH.');
+  why.push(...lineWhy);
   if (brain.reads && noBluff) why.push('EVERYONE LEFT CALLS TOO MUCH. NO BLUFFS. BET YOUR GOOD HANDS BIGGER.');
 
   // Partner check: Kip well ahead -> get out of his way
