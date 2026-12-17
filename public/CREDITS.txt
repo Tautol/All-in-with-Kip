@@ -10,11 +10,7 @@ Sound effects and music (CC0):
   Crowded Pub - Bobjt
   River - Pro Sensory
   AMB Rain Loop 1 - Kresiek The Furry
-  "Dimly lit" - iamoneabe
   All from https://opengameart.org
-
-Voices: synthesised with Kokoro-82M by hexgrad (Apache-2.0),
-  via kokoro-onnx by thewh1teagle (MIT).
 
 Music: generated locally with ACE-Step 1.5 (MIT).
   Stems separated locally with Demucs htdemucs (MIT).

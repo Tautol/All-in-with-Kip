@@ -72,23 +72,10 @@ export function setLoop(channel, name, vol = .25) {
 // Win/lose stings are short sax jingles: duck the music under them so two tunes never play at once.
 let duckT; function duck(ms) { if (mGain) { const t = ctx.currentTime, g = mGain.gain; g.cancelScheduledValues(t); g.setTargetAtTime(mBase * mVol() * .15, t, .05); g.setTargetAtTime(mBase * mVol(), t + ms / 1000, .4); } const m = chan.music; if (!m || !m.name) return; m.el.volume = m.vol * mVol() * .15; clearTimeout(duckT); duckT = setTimeout(() => { m.el.volume = m.vol * mVol(); }, ms); }
 // Silence everything when the tab or panel is hidden or closed; resume loops when it comes back.
-function hideAll() { for (const c of Object.values(chan)) c.el.pause(); stopVoice(); if (ctx && ctx.state === 'running') ctx.suspend(); }
+function hideAll() { for (const c of Object.values(chan)) c.el.pause(); if (ctx && ctx.state === 'running') ctx.suspend(); }
 function showAll() { if (ctx && ctx.state === 'suspended') ctx.resume(); for (const c of Object.values(chan)) if (c.name) c.el.play().catch(() => {}); }
 document.addEventListener('visibilitychange', () => document.hidden ? hideAll() : showAll());
 addEventListener('pagehide', hideAll); addEventListener('blur', () => { if (document.hidden) hideAll(); });
-// Voice lines. Kip and Mr. Grey go through a "cheap translator" ring-mod + band-pass so the effect lives in code, not the file.
-let vo = null, voNodes = [];
-export function playVoice(url, fx) {
-  stopVoice(); ac(); vo = new Audio(url); vo.crossOrigin = 'anonymous';
-  const src = ctx.createMediaElementSource(vo);
-  if (fx) {
-    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = fx === 'kip' ? 1500 : 900; bp.Q.value = .7;
-    const ring = ctx.createGain(); ring.gain.value = .55; const osc = ctx.createOscillator(); osc.frequency.value = fx === 'kip' ? 48 : 22; const depth = ctx.createGain(); depth.gain.value = .45;
-    osc.connect(depth).connect(ring.gain); osc.start(); src.connect(bp).connect(ring).connect(voBus); voNodes = [osc];
-  } else src.connect(voBus);
-  vo.play().catch(() => {});
-}
-export function stopVoice() { if (vo) { vo.pause(); vo = null; } voNodes.forEach(n => { try { n.stop(); } catch {} }); voNodes = []; }
 // Sad shift music: a slow, synthesized A-minor music-box loop on the music bus (respects the music slider).
 let sadT = null, sadGain = null;
 export function sadMusic(on) {

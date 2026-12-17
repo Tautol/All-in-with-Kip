@@ -1,5 +1,4 @@
 // Dialogue scenes. Each line: [speaker, text]. 'bg' names a backdrop (gradient + caption).
-// Line ids (scene_index) map to pre-generated voice files: /audio/vo/<scene>_<i>.mp3 (listed in vo-manifest.json).
 export const SCENES = {
   intro: { bg: "apartment", lines: [
     ["narr", "Dale Hobbs. Forty-one. Night-shift janitor at Pinewood Office Park. Divorced, twice. Same woman."],

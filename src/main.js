@@ -661,7 +661,7 @@ function audioMenu() {
   const draw = () => {
     const tabs = [['audio', 'Audio'], ['ranks', 'Hand ranks'], ['gameplay', 'Gameplay'], ['controls', 'Controls']].map(([k, l]) => `<button class="small tab${tab === k ? ' on' : ''}" data-tab="${k}">${l}</button>`).join('');
     let body = '';
-    if (tab === 'audio') body = `${row('music', 'Music')}${row('voice', 'Voices')}${row('sfx', 'Effects')}`;
+    if (tab === 'audio') body = `${row('music', 'Music')}${row('sfx', 'Effects')}`;
     if (tab === 'gameplay') body = `<div class="glbl">NPC speed after you fold</div>${seg('foldSpeed', [['slow', 'Slow'], ['medium', 'Medium'], ['fast', 'Fast']])}
       <div class="glbl">Overall table speed</div>${seg('fast', [[false, 'Normal'], [true, 'Fast']])}
       <div class="glbl">Kip's messages in the implant</div>${seg('hideKip', [[false, 'Show'], [true, 'Hide']])}
