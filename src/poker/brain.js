@@ -173,6 +173,13 @@ export function advise(human, v, ctx) {
     kipEq = equityVs(kip.hole, h.board, kipRival && !human.folded ? [...oppSpec, { known: human.hole, range: 1 }] : oppSpec, kipRival ? (ctx.peek && !pk ? [ctx.peek.card] : []) : [...human.hole, ...(ctx.peek && !pk ? [ctx.peek.card] : [])], 500, rng, fut);
     if (kipEq >= .65 && kipEq > eq + .15) { warn = 2; act = { type: v.toCall ? 'fold' : 'check' }; kind = null; why.unshift('KIP IS WAY AHEAD. LET HIM WIN IT FOR THE TEAM.'); }
     else if (kipEq >= .45 && kipEq > eq + .15) { warn = 1; if (act.type === 'raise') { act = { type: v.toCall ? 'call' : 'check' }; kind = null; } why.unshift('KIP IS AHEAD OF YOU. DO NOT BUILD A POT AGAINST HIM.'); }
+    // Kip raised to build the pot for Dale (his bet tops every opponent's). That raise is team money, not a sign of strength,
+    // so judge the hand against the real opponents' bets and stay in.
+    const oppTop = Math.max(0, ...live.map(o => o.p.bet || 0));
+    if (!warn && v.toCall && kip.bet === h.currentBet && kip.bet > oppTop && eq > kipEq && eq >= potOdds * .7 && (act.type === 'fold' || act.type === 'check')) {
+      act = { type: 'call' }; kind = null; why.length = 0;
+      why.push(`KIP RAISED TO BUILD THE POT FOR YOU. YOUR HAND IS BETTER THAN HIS (${pctS(eq)} VS ${pctS(kipEq)}). HIS CHIPS ARE TEAM CHIPS: CALL.`);
+    }
   }
   // Lens: what does the visible card do?
   let peekWarn = 0, peekBeat = null;
