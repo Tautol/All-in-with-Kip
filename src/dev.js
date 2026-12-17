@@ -1,6 +1,7 @@
 // Dev checkpoints for playtesting. Set DEV = false before publishing.
 
-export const DEV = true;
+// Checkpoints menu: on in `npm run dev`, or add ?dev to the URL. Hidden in normal builds (friend playtests, OpenGame).
+export const DEV = import.meta.env.DEV || new URLSearchParams(location.search).has('dev');
 
 export const G_ALL = { lens: true, tells: true, jammer: true, tracker: true };
 
