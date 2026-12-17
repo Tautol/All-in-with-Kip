@@ -152,6 +152,12 @@ export const SCENES = {
     ["narr", "The regulars rotate like a slow, sad carousel. When one goes broke, another climbs on."],
     ["kip", "(via implant) A TABLE THAT NEVER CLOSES, FILLED WITH PEOPLE WHO NEVER LEARN. IT IS LIKE MY HOME PLANET'S PARLIAMENT."],
     ["kip", "(via implant) ALSO, BUYING THEM DRINKS MAKES THEM SLOPPY AND FRIENDLY. SLOPPY FRIENDS ARE THE BEST KIND OF FRIENDS TO ROB."],
+    ["kip", "(via implant) IMPORTANT: THIS GAME NEVER ENDS. PLAYERS COME AND GO, AND THE BLINDS NEVER GO UP. NOBODY WILL CLEAR THIS TABLE FOR YOU."],
+    ["kip", "(via implant) WHEN YOU HAVE MADE ENOUGH, HIT CASH OUT. YOU KEEP EVERY CHIP IN FRONT OF YOU. THAT IS THE WHOLE TRICK."],
+  ]},
+  cash_intro: { bg: null, lines: [
+    ["kip", "(via implant) A CASH GAME. SAME RULES AS LUCKY'S: PLAYERS COME AND GO, THE BLINDS NEVER GO UP, AND THE GAME NEVER ENDS ON ITS OWN."],
+    ["kip", "(via implant) HIT CASH OUT WHENEVER YOU LIKE. YOUR CHIPS GO STRAIGHT TO THE BANKROLL."],
   ]},
   freeroll_intro: { bg: "tavern", lines: [
     ["narr", "Tuesday at Lucky's. A hand-written sign over the corner table: FREEROLL! NO BUY-IN! TOP 4 PAID! NO FIGHTING (AGAIN)!"],
@@ -167,7 +173,7 @@ export const SCENES = {
     ["kip", "ABOUT THAT. I LIED. THE VENDING MACHINE CONTAINED ONE MOTH AND A SINGLE PRETZEL."],
     ["dale", "Then where did the money come from?"],
     ["narr", "Kip pulls a bedsheet off the corner. Underneath, sitting cross-legged, is a half-chrome llama in maroon and saffron robes. It hums, wheezes, and slowly spits out a single crisp dollar bill.", { art: "assets/art/dollar-llama.svg" }],
-    ["kip", "BEHOLD: THE DOLLAR LLAMA. ALIEN TECHNOLOGY. SPIRITUAL LEADER OF ALL CURRENCY. IT CAN PRINT ANY MONEY IN THE GALAXY."],
+    ["kip", "BEHOLD: THE DOLLAR LLAMA. ALIEN TECHNOLOGY. SPIRITUAL LEADER OF ALL CURRENCY. IT CAN PRINT ANY MONEY IN THE GALAXY.", { art: "assets/art/dollar-llama.svg" }],
     ["dale", "Kip, you can't call it that. That's a real guy. He's very nice. He's on posters."],
     ["kip", "I AM AWARE. I NAMED IT IN HIS HONOR. HE TEACHES THAT ATTACHMENT TO MONEY IS THE ROOT OF ALL SUFFERING. THE LLAMA HAS HEARD THIS AND RESPECTFULLY DISAGREES."],
     ["dale", "Why is the money coming out of its mouth?"],

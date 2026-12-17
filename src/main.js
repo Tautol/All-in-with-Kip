@@ -21,10 +21,11 @@ import { chatter, chatterReset } from './game/chatter.js';
 const pickOne = a => Array.isArray(a) ? a[Math.floor(Math.random() * a.length)] : a;
 const barkFor = (p, kind) => p.reg ? pickOne(kind === 'win' ? REG_WIN : REG_BUST) : pickOne(BARKS[p.key]?.[kind]);
 import { $, dialog, toast, screen, setBackdrop, hideScreen, money, setPortraitProvider } from './ui.js';
+import { installIcons } from './icons.js';
 import { sfx, setLoop, audio, setAudio, sadMusic, setMusic, musicHeat } from './sfx.js';
 
 const view = new TableView($('gl'));
-setPortraitProvider(who => view.portrait(who)); window.__view = view;
+installIcons(); setPortraitProvider(who => view.portrait(who)); window.__view = view;
 const SAVE = 'kip-save-v1';
 const fresh = () => ({ stage: 'new', bank: 0, gadgets: {}, active: {}, items: {}, cleared: {}, venues: {}, spills: 0, hubSeen: false, done: false, printer: false, pUp: {}, printAcc: 0, shifts: 0, kip: 500, debt: 0, kipOwes: 0, kipBrokeSeen: false, debtReminded: true });
 let S = load();
@@ -122,6 +123,8 @@ function chipPiles(h) {
 }
 
 // ---------- suspicion ----------
+// The suspicion meter (and Distraction Kits) appear once Dale owns anything that can raise suspicion.
+const susOn = () => Object.entries(GADGETS).some(([id, d]) => d.heat > 0 && S.gadgets[id]);
 let heat = 0, venue = null, handNo = 0, blinds = null, tutorial = 0, gadgetUsedThisHand = false;
 // Suspicion is a dice roll, not a toll: each risky thing has a chance to be noticed.
 // 10% chance at zero suspicion, rising in a straight line to 100% at 70% suspicion and above.
@@ -140,7 +143,7 @@ function restockKits() { if (!owned('caddy')) return 0; const keep = S.kitCfg?.k
 function renderGadgets() {
   const g = $('gadgets'); g.innerHTML = '';
   for (const [id, d] of Object.entries(GADGETS)) {
-    if (d.consumable) { if (!S.spills) continue; const b = document.createElement('button'); b.className = 'small'; b.textContent = `${d.name} ×${S.spills}`; b.onclick = () => { if (useKit(false)) { restockKits(); renderGadgets(); } }; g.appendChild(b); continue; }
+    if (d.consumable) { if (!S.spills || !susOn()) continue; const b = document.createElement('button'); b.className = 'small'; b.textContent = `${d.name} ×${S.spills}`; b.onclick = () => { if (useKit(false)) { restockKits(); renderGadgets(); } }; g.appendChild(b); continue; }
     if (!S.gadgets[id] || !d.toggle) continue;
     const b = document.createElement('button'); b.className = 'small' + (S.active[id] ? ' on' : ''); b.textContent = `${S.active[id] ? '◉' : '○'} ${d.name}`;
     b.title = d.desc + ` (if noticed: suspicion +${d.heat})`; b.onclick = () => { S.active[id] = !S.active[id]; renderGadgets(); save(); }; g.appendChild(b);
@@ -178,8 +181,8 @@ function askHuman(p, v, opts = {}) {
   const rec = lastHint && lastHint.v === v ? lastHint.H.act : null;
   if (rec && owned('glow') && !tutorial) {
     const id = { fold: 'a-fold', check: 'a-call', call: 'a-call', raise: 'a-raise', allin: 'a-allin' }[rec.type]; if (id && !$(id).disabled) $(id).classList.add('glow');
-    if (rec.to && canRaise) { r.value = rec.to; $('raise-val').textContent = money(rec.to); }
   }
+  if (rec?.to && canRaise && owned('sizer') && !tutorial) { r.value = rec.to; $('raise-val').textContent = money(rec.to); } // Bet Sizer sets the slider to Kip's amount
   const pr = new Promise(res => humanResolve = res);
   if (rec && S.gadgets.autopilot && S.active.autopilot && !tutorial && !opts.noFold) setTimeout(() => { if (!humanResolve) return; humanAct(rec.type === 'raise' ? { type: 'raise', to: rec.to } : rec.type === 'check' ? { type: 'call' } : { type: rec.type }); }, gameplay.fast ? 450 : 1100);
   return pr;
@@ -303,13 +306,13 @@ async function session(v, opts = {}) {
   for (const id of ['hud']) $(id).classList.remove('hidden');
   $('gadgets').classList.toggle('hidden', !!tutorial); renderGadgets(); drawRanks(null);
   // Suspicion meter: hidden until Dale owns a cheating gadget (anything that can raise suspicion). Kip explains it the first time.
-  const cheats = Object.entries(GADGETS).some(([id, d]) => d.heat > 0 && S.gadgets[id]);
+  const cheats = susOn();
   $('sus').classList.toggle('hidden', !cheats);
   if (cheats && !S.susSeen) { S.susSeen = true; save(); await dialog('sus_intro', { overTable: true }); }
   $('venue-name').textContent = v.name; $('btn-leave').classList.toggle('hidden', !!tutorial);
   // Lucky's: buy the table a round. Paid from bankroll (or table chips). Lowers suspicion, makes regulars sloppy for a few hands.
   // Bartender: a drink (Distraction Kit) arrives 3 hands after you order it.
-  let drinks = []; const barBtn = $('btn-bar'); barBtn.classList.toggle('hidden', !!tutorial);
+  let drinks = []; const barBtn = $('btn-bar'); barBtn.classList.toggle('hidden', !!tutorial || !cheats); // drinks are Distraction Kits: they arrive with the suspicion meter
   const barLbl = () => barBtn.textContent = drinks.length ? `Bartender (${drinks.length} on the way)` : `Order a drink (${money(GADGETS.spill.price)})`;
   barBtn.onclick = () => { const c = GADGETS.spill.price; if (S.bank < c) return toast(`Drinks come out of your bankroll, and it is short of ${money(c)}. The bartender has seen this before.`, 3000); S.bank -= c; drinks.push(handNo + 3); save(); hudMoney(); barLbl(); toast('The bartender nods. It will be a few hands. She is also the cook. And the bouncer.'); };
   barLbl();
@@ -330,7 +333,7 @@ async function session(v, opts = {}) {
     handNo++;
     if (v.grind) { roundThisHand = false; drawRound(); for (const p of players) if (p.tipsy) p.tipsy--; }
     if (!tutorial && !v.grind && handNo % (v.freeroll ? 5 : 6) === 0) { blinds = { sb: Math.round(blinds.sb * 1.5), bb: Math.round(blinds.bb * 1.5), rake: v.rake }; toast(`Blinds up: ${money(blinds.sb)} / ${money(blinds.bb)}`); }
-    $('blinds').textContent = `Blinds ${money(blinds.sb)}/${money(blinds.bb)} · Hand ${handNo}`;
+    $('blinds').textContent = `Blinds ${money(blinds.sb)}/${money(blinds.bb)} · Hand ${handNo}` + (v.grind ? ' · Cash game: blinds never rise, cash out any time' : '');
     hudMoney();
     const kip = players.find(p => p.isKip); if (kip && kip.chips < blinds.bb * 5 && !tutorial) { const amt = Math.min(S.kip, v.buyIn); if (amt > 0) { kip.chips += amt; S.kip -= amt; save(); toast(`Kip rebuys for ${money(amt)} from his own stash. He counts it out loud.`); } }
     // heat for active gadgets
@@ -536,10 +539,9 @@ async function hub() {
       const evName = v => v.name.split(': ')[1] || v.name, evBtn = (v, ok) => ok ? `${evName(v)} · ${money(v.buyIn)}` : `${evName(v)} · ${playLbl(v, ok)}`;
       const vcard = (v, i) => {
         if (v.freeroll) { if (!S.printer && !S.cleared.backroom) return ''; const wait = Math.max(0, (S.freerollAt || 0) - Date.now());
-          if (wait) setTimeout(() => { if (hubRefresh === render && !busy) render(); }, Math.min(wait, 1000) + 50);
           const mm = Math.floor(wait / 60000), ss = String(Math.floor(wait / 1000) % 60).padStart(2, '0');
           return `<div class="vpart grind"><p>Free entry · ${v.startChips.toLocaleString()} tournament chips · Blinds rise every 5 hands</p><p>Pays ${v.prizes.map((p, k) => ['1st', '2nd', '3rd', '4th'][k] + ' ' + money(p)).join(' · ')}</p>
-            <button data-act="play" data-arg="${i}" ${wait ? 'disabled' : ''}>${evName(v)} · ${wait ? `next in ${mm}:${ss}` : 'Free'}</button></div>`; }
+            <button data-act="play" data-arg="${i}" ${wait ? `disabled class="frcd" data-until="${S.freerollAt}" data-name="${evName(v)}"` : ''}>${evName(v)} · ${wait ? `next in ${mm}:${ss}` : 'Free'}</button></div>`; }
         if (v.grind) { if (!S.cleared[v.needsCleared]) return ''; const afford = teamOK(v);
           return `<div class="vpart grind"><p>Buy-in ${money(v.buyIn)} · Blinds ${money(v.blinds[0])}/${money(v.blinds[1])} · Rake ${v.rake.pct * 100}% (max ${money(v.rake.cap)})</p><p>Always open. Regulars come and go. Drinks ${money(v.roundPrice)} a head.</p>
             <button data-act="play" data-arg="${i}" ${afford ? '' : 'disabled'}>${evBtn(v, afford)}</button></div>`; }
@@ -549,12 +551,15 @@ async function hub() {
           <p>${cleared ? 'Table cleared.' : unlocked ? 'Opponents: ' + left : 'Locked: needs ' + ITEMS[v.needs].name}</p>
           ${unlocked && !cleared ? `<button data-act="play" data-arg="${i}" ${afford ? '' : 'disabled'}>${evBtn(v, afford)}</button>` : ''}</div>`;
       };
-      // One tile per place: the story table and its cash room share a tile; Lucky's holds the corner table and the freeroll.
-      const gk = v => v.freeroll || v.id === 'tavern' ? 'lucky' : v.grind ? v.needsCleared : v.id;
-      const vcards = ['backroom', 'lucky', 'river', 'ac', 'vegas'].map(g => {
-        const parts = VENUES.map((v, i) => gk(v) === g ? vcard(v, i) : '').filter(Boolean); if (!parts.length) return '';
+      // Two sections: the story tables (what moves the game on) and side games (freerolls and cash games, for money). One tile per place in each.
+      const gk = v => v.freeroll || v.id === 'tavern' ? 'lucky' : v.grind ? v.needsCleared : v.id, story = v => !v.grind && !v.freeroll;
+      const tiles = (groups, f) => groups.map(g => {
+        const parts = VENUES.map((v, i) => gk(v) === g && f(v) ? vcard(v, i) : '').filter(Boolean); if (!parts.length) return '';
         return `<div class="card venue"><h2 class="vg">${(g === 'lucky' ? VENUES.find(v => v.id === 'tavern') : VENUES.find(v => v.id === g)).name.split(': ')[0]}</h2>${parts.join('')}</div>`;
       }).join('');
+      const side = tiles(['lucky', 'river', 'ac', 'vegas'], v => !story(v));
+      const vcards = `<div class="sect story"><h2 class="sect-h">The Story <span>Clear each table to move on</span></h2><div class="cards">${tiles(['backroom', 'river', 'ac', 'vegas'], story)}</div></div>`
+        + (side ? `<div class="sect side"><h2 class="sect-h">Side Games <span>Freerolls and cash games: extra money, no story</span></h2><div class="cards">${side}</div></div>` : '');
       const cloneLeft = cloneUntil - Date.now();
       const shiftBtn = cloneLeft > 0 ? `<div class="row"><div class="clonebar"><i style="animation-duration:${CLONE_MS}ms;animation-delay:-${CLONE_MS - cloneLeft}ms"></i><span>Dale Two is on shift...</span></div></div>`
         : S.printer && broke() ? `<div class="row"><button data-act="shift" class="shift">${owned('clone') ? 'Send Dale Two to Work (+$50)' : 'Work a Shift (+$50)'}</button></div>` : '';
@@ -563,7 +568,7 @@ async function hub() {
       const loanBtn = S.printer && broke() && need > 0 ? `<button data-act="loan" class="shift${loanWhy ? ' dim' : ''}">Borrow ${money(need)} from Kip (repay ${money(Math.ceil(need * 1.1))})</button>` : '';
       const repayBtn = S.debt > 0 ? `<button data-act="repay" ${S.bank >= S.debt ? '' : 'disabled'}>Repay Kip ${money(S.debt)}</button>` : '';
       screen(`<div class="title" style="font-size:42px">Dale's Apartment</div><div class="sub">Bankroll <b class="bank">${money(S.bank)}</b> · Kip's stash <b class="kipbank">${money(S.kip)}</b>${S.debt ? ` · <span style="color:#ff9a7a">You owe Kip ${money(S.debt)}</span>` : ''}</div>
-        <div class="cards">${vcards}</div>${shiftBtn}${loanBtn || repayBtn ? `<div class="row">${loanBtn}${repayBtn}</div>` : ''}
+        ${vcards}${shiftBtn}${loanBtn || repayBtn ? `<div class="row">${loanBtn}${repayBtn}</div>` : ''}
         <div class="row"><button data-act="shop">Kip's Workshop</button>${S.printer ? `<button data-act="mint">${PRINTER_NAME} Tune-Up Bay</button>` : ''}<button data-act="inv">Inventory</button><button data-act="title">Title</button></div>`,
         { play: async i => { const v = VENUES[+i]; if (v.freeroll) return (S.freerollAt || 0) <= Date.now() && leave({ venue: v }); if (S.bank < v.buyIn) return;
             if (S.kip >= v.buyIn) return leave({ venue: v });
@@ -607,7 +612,7 @@ async function hub() {
       hubRefresh = mint; showBar(true);
       const u = Object.entries(PRINTER_UPGRADES).map(([id, d]) => { const lockedBy = d.needs && !S.pUp[d.needs];
         return `<div class="card ${lockedBy ? 'locked' : ''}"><h3>${d.name}</h3><p>${d.desc}</p>${S.pUp[id] ? '<p><b>Installed ✓</b></p>' : lockedBy ? `<p>Needs ${PRINTER_UPGRADES[d.needs].name}</p>` : `<button data-act="buy" data-arg="${id}" ${S.bank >= d.price ? '' : 'disabled'}>Install · ${money(d.price)}</button>`}</div>`; }).join('');
-      screen(`<div class="title" style="font-size:40px">${PRINTER_NAME} Tune-Up Bay</div><div class="sub">"SHE IS NOT BROKEN. SHE IS... TIRED." · Bankroll <b class="bank">${money(S.bank)}</b></div><div class="cards">${u}</div><div class="row"><button data-act="back">Back</button></div>`,
+      screen(`<img class="menu-art" src="${import.meta.env.BASE_URL}assets/art/dollar-llama.svg" alt="The Dollar Llama"><div class="title" style="font-size:40px">${PRINTER_NAME} Tune-Up Bay</div><div class="sub">"SHE IS NOT BROKEN. SHE IS... TIRED." · Bankroll <b class="bank">${money(S.bank)}</b></div><div class="cards">${u}</div><div class="row"><button data-act="back">Back</button></div>`,
         { buy: id => { const d = PRINTER_UPGRADES[id]; if (S.bank < d.price || S.pUp[id]) return; S.bank -= d.price; S.pUp[id] = true; save(); afford = affordSig(); toast(`${d.name} installed.`); mint(); }, back: render });
     };
     const shift = async () => {
@@ -618,7 +623,9 @@ async function hub() {
       // Deal lines from a shuffled deck saved in the save file, so you see every line before any repeats.
       if (!S.shiftDeck?.length) S.shiftDeck = SHIFT_LINES.map((_, i) => i).sort(() => Math.random() - .5);
       const pool = S.shiftDeck.splice(0, 2).map(i => SHIFT_LINES[i]).filter(Boolean); save();
-      screen(`<div class="shift-screen"><div class="title" style="font-size:34px;color:#8a8f86">The Night Shift</div><div class="shift-lines"></div></div>`);
+      screen(`<div class="shift-screen"><div class="title" style="font-size:34px;color:#8a8f86">The Night Shift</div><div class="shift-timer"></div><div class="shift-lines"></div></div>`);
+      const shiftEnd = Date.now() + (3 * 2700 + 3200 + 5200) * m + 1800; // matches the waits below, so the Shift Survival Kit shortens it too
+      const tmr = setInterval(() => { const el = document.querySelector('.shift-timer'), s = Math.max(0, Math.ceil((shiftEnd - Date.now()) / 1000)); if (!el || !s) return clearInterval(tmr); el.textContent = `Shift ends in 0:${String(s).padStart(2, '0')}`; }, 200);
       $('screen').style.backgroundImage = 'radial-gradient(#23261f,#050605)';
       const box = document.querySelector('.shift-lines');
       for (const l of [...pool, SHIFT_ENDINGS[Math.floor(Math.random() * SHIFT_ENDINGS.length)]]) { const p = document.createElement('p'); p.textContent = l; box.appendChild(p); await sleep(2700 * m); }
@@ -635,7 +642,7 @@ async function hub() {
       const swUI = (id, d) => `<p><b>Built ✓</b> <button class="small${isOn(id, d) ? ' on' : ''}" data-act="sw" data-arg="${id}">${isOn(id, d) ? '◉ On' : '○ Off'}</button></p>`;
       const card = ([id, d]) => `<div class="card${d.needs && !S.gadgets[d.needs] ? ' locked' : ''}"><h3>${d.name}</h3><p>${d.desc}</p><p>${d.heat ? `If noticed: suspicion +${d.heat}` : ''}</p>
         ${S.gadgets[id] && !d.consumable && (d.toggle || SWITCHABLE(id, d)) ? swUI(id, d) : ''}${id === 'caddy' && owned('caddy') ? caddyUI() : S.gadgets[id] && !d.consumable ? (d.toggle || SWITCHABLE(id, d) ? '' : '<p><b>Built ✓</b></p>') : d.needs && !S.gadgets[d.needs] ? `<p>Needs ${GADGETS[d.needs].name}</p>` : `<button data-act="buy" data-arg="${id}" ${S.bank >= d.price ? '' : 'disabled'}>${d.consumable ? "Buy" : "Build"} · ${money(d.price)}${d.consumable ? ` (have ${S.spills})` : ''}</button>`}</div>`;
-      const g = `<h3 class="shop-h">Cheating gadgets</h3><div class="cards">${Object.entries(GADGETS).filter(([, d]) => !d.brain && !d.work && !d.part).map(card).join('')}</div><h3 class="shop-h">Kip's Brain · poker smarts</h3><div class="cards">${Object.entries(GADGETS).filter(([, d]) => d.brain).map(card).join('')}</div><h3 class="shop-h">Shift Survival Kit · each one stacks</h3><div class="cards">${Object.entries(GADGETS).filter(([, d]) => d.work && (!d.needs || S.gadgets[d.needs] || !GADGETS[d.needs].needs || S.gadgets[GADGETS[d.needs].needs])).map(card).join('')}</div>`;
+      const g = `<h3 class="shop-h">Cheating gadgets</h3><div class="cards">${Object.entries(GADGETS).filter(([id, d]) => !d.brain && !d.work && !d.part && (susOn() || !(d.consumable || id === 'caddy'))).map(card).join('')}</div><h3 class="shop-h">Kip's Brain · poker smarts</h3><div class="cards">${Object.entries(GADGETS).filter(([, d]) => d.brain).map(card).join('')}</div><h3 class="shop-h">Shift Survival Kit · each one stacks</h3><div class="cards">${Object.entries(GADGETS).filter(([, d]) => d.work && (!d.needs || S.gadgets[d.needs] || !GADGETS[d.needs].needs || S.gadgets[GADGETS[d.needs].needs])).map(card).join('')}</div>`;
       screen(`<div class="title" style="font-size:40px">Kip's Workshop</div><div class="sub">"GIVE ME MONEY AND I WILL GIVE YOU CRIMES." · Bankroll <b class="bank">${money(S.bank)}</b></div>${g}<div class="row"><button data-act="back">Back</button></div>`,
         { buy: id => { const d = GADGETS[id]; if (S.bank < d.price || (d.needs && !S.gadgets[d.needs])) return; S.bank -= d.price; if (d.consumable) S.spills++; else { S.gadgets[id] = true; if (d.toggle) S.active[id] = true; } save(); afford = affordSig(); toast(`${d.name} built.`); restockKits(); shop(); },
           sw: id => { const d = GADGETS[id]; if (d.toggle) S.active[id] = !S.active[id]; else { S.off ||= {}; S.off[id] = !S.off[id]; } save(); shop(); },
@@ -650,9 +657,13 @@ async function hub() {
   });
 }
 
+// Freeroll cooldown: tick the button's text in place. Re-drawing the whole apartment every second swallowed clicks (Work a Shift felt laggy).
+setInterval(() => { for (const b of document.querySelectorAll('button.frcd')) { const w = +b.dataset.until - Date.now();
+  if (w <= 0) { b.classList.remove('frcd'); hubRefresh?.(); return; } b.textContent = `${b.dataset.name} · next in ${Math.floor(w / 60000)}:${String(Math.floor(w / 1000) % 60).padStart(2, '0')}`; } }, 500);
+
 // ---------- game menu (always available): Audio, Hand ranks, Gameplay ----------
 function audioMenu() {
-  const btn = document.createElement('button'); btn.id = 'btn-audio'; btn.className = 'small'; btn.textContent = '☰ Menu'; btn.title = 'Menu';
+  const btn = document.createElement('button'); btn.id = 'btn-audio'; btn.className = 'small'; btn.textContent = 'Menu'; btn.title = 'Menu'; btn.dataset.ico = 'gear';
   const pnl = document.createElement('div'); pnl.id = 'audio-panel'; pnl.className = 'hidden';
   const ranks = ranksEl;
   let tab = 'audio';
@@ -720,13 +731,15 @@ async function run() {
     for (;;) {
       const pick = await hub(); if (pick.title) break;
       const v = pick.venue; const first = !S.venues[v.id] || !S.venues[v.id].seen;
-      if (first) { await dialog(v.id + '_intro'); (S.venues[v.id] ||= { stacks: Object.fromEntries(v.opps) }).seen = true; }
+      if (first) { await dialog(v.grind && !SCENES[v.id + '_intro'] ? 'cash_intro' : v.id + '_intro'); (S.venues[v.id] ||= { stacks: Object.fromEntries(v.opps) }).seen = true; }
       if (v.freeroll) {
         const r = await session(v, { stake: v.startChips, kipStake: v.startChips }); S.freerollAt = Date.now() + v.cooldown;
         if (r.outcome === 'caught') { await dialog('caught', { overTable: true }); await escape(0); toast('Disqualified. Lucky keeps the prize money. Lucky keeps everything.', 3500); }
         else { const ord = n => n + (['th', 'st', 'nd', 'rd'][n] || 'th'), prize = v.prizes[r.place - 1] || 0, kp = v.prizes[r.kipPlace - 1] || 0; S.bank += prize; S.kip += kp;
-          toast((prize ? `You finished ${ord(r.place)}. Lucky hands you ${money(prize)} in an envelope that smells like fryer oil.` : `You finished ${ord(r.place)}. The prize is the friends you robbed along the way. There were none.`)
-            + ' ' + (kp ? `Kip finished ${ord(r.kipPlace)} and pockets ${money(kp)}. He counts it twice. Out loud.` : `Kip finished ${ord(r.kipPlace)}. He is calling it a "tactical donation."`), 6000); if (prize || kp) sfx.win(); }
+          if (prize || kp) sfx.win();
+          SCENES._live = { bg: null, lines: [['narr', prize ? `You finished ${ord(r.place)}. Lucky hands you ${money(prize)} in an envelope that smells like fryer oil.` : `You finished ${ord(r.place)}. The prize is the friends you robbed along the way. There were none.`],
+            ['narr', kp ? `Kip finished ${ord(r.kipPlace)} and pockets ${money(kp)}. He counts it twice. Out loud.` : `Kip finished ${ord(r.kipPlace)}. He is calling it a "tactical donation."`]] };
+          await dialog('_live', { overTable: true }); }
         save(); continue;
       }
       const stake = Math.min(S.bank, v.buyIn * 3); S.bank -= stake; const kipStake = Math.min(S.kip, v.buyIn); S.kip -= kipStake; save();
@@ -750,6 +763,6 @@ async function run() {
 }
 function credits() {
   return new Promise(res => screen(`<div class="title">END OF ACT ONE</div><div class="sub">Dale and Kip will return in <b>The Galaxy Circuit</b>.</div>
-    <p class="sub">Final bankroll: ${money(S.bank)}</p><p class="sub" style="font-size:13px">Made for OpenGame Game Jam #1. 3D models: Quaternius (CC0) · Sound: Kenney &amp; OpenGameArt (CC0) · Voices: Kokoro TTS</p><div class="menu"><button data-act="ok">Keep playing</button></div>`, { ok: res }));
+    <p class="sub">Final bankroll: ${money(S.bank)}</p><p class="sub" style="font-size:13px">Made for OpenGame Game Jam #1. Portraits: painted locally with DreamShaper 8 · Sound: Kenney &amp; OpenGameArt (CC0) · Music: ACE-Step</p><div class="menu"><button data-act="ok">Keep playing</button></div>`, { ok: res }));
 }
 run();

@@ -1,6 +1,7 @@
 import { CHARS } from './game/data.js';
 import { SCENES } from './game/story.js';
 import { sfx } from './sfx.js';
+import { iconize } from './icons.js';
 export const $ = id => document.getElementById(id);
 const CAPTION = { apartment: "Dale's apartment · 11:48 PM", backroom: "Sal's Laundromat · the back room", bathroom: 'Pinewood Office Park · 4th floor men\'s room', river: 'The Delta Belle · somewhere on the Mississippi', ac: 'Boardwalk Royale · Atlantic City', vegas: 'The Meridian · Las Vegas', tavern: "Lucky's Tavern · the corner table" };
 const BG = { apartment: '#2a2320,#0d0b0a', backroom: '#2b3324,#0b0d08', bathroom: '#3b4a4a,#0d1212', river: '#3a2a1a,#0a0c12', ac: '#1a2440,#07070f', vegas: '#40301a,#08070a', tavern: '#3a2614,#0b0806' };
@@ -15,7 +16,7 @@ export function setBackdrop(bg, overTable = false) {
 }
 export function hideScreen() { $('screen').classList.add('hidden'); $('screen').style.backgroundImage = ''; }
 const portraitCache = {}; let provider = null; export const setPortraitProvider = f => provider = f;
-function stage(url) { const st = document.querySelector('#screen .stage'); if (st && url) { st.style.backgroundImage = `url(${url})`; st.classList.add('on'); } }
+function stage(url) { const st = document.querySelector('#screen .stage'); if (st && url && !document.querySelector('#screen .scene-art')) { st.style.backgroundImage = `url(${url})`; st.classList.add('on'); } }
 function portrait(who) {
   const el = $('portrait'), c = CHARS[who];
   el.textContent = who === 'narr' ? '' : (c?.name || '?')[0]; el.style.background = who === 'narr' ? 'transparent' : (c?.color || '#444') + '33';
@@ -47,7 +48,7 @@ export function dialog(key, { overTable = false, from = 0, to = Infinity } = {})
       $('speaker').textContent = c?.name || ''; $('speaker').style.color = c?.color || '#ccc'; $('speaker').dataset.who = who;
       $('line').textContent = text; $('line').style.fontStyle = who === 'narr' ? 'italic' : 'normal';
       portrait(who);
-      if (opt?.art && !document.querySelector('#screen .scene-art')) $('screen').insertAdjacentHTML('beforeend', `<img class="scene-art" src="${BASE}${opt.art}" alt="">`); // stays until the backdrop changes
+      if (opt?.art && !document.querySelector('#screen .scene-art')) { $('screen').insertAdjacentHTML('beforeend', `<img class="scene-art" src="${BASE}${opt.art}" alt="">`); document.querySelector('#screen .stage')?.classList.remove('on'); } // art takes the stage: no character portrait beside it; stays until the backdrop changes
       i++;
       if (opt?.choices) {
         picking = true; box.classList.add('choosing');
@@ -72,5 +73,6 @@ let toastT; export function toast(msg, ms = 2200) { const t = $('toast'); t.text
 export function screen(html, handlers = {}) {
   const s = $('screen'); s.className = ''; s.innerHTML = html;
   s.querySelectorAll('[data-act]').forEach(b => b.onclick = () => { sfx.blip(); handlers[b.dataset.act]?.(b.dataset.arg, b); });
+  iconize(s);
 }
 export const money = n => '$' + Math.round(n).toLocaleString('en-US');
