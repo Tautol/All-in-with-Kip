@@ -1,6 +1,8 @@
 import { equity, beatShare } from './evaluate.js';
 import { handPct } from './brain.js';
 // Pre-flop: share of starting hands each personality plays, and raises with.
+const TRAP = { rock: .4, shark: .35, station: .1, maniac: .05, bluffer: .15, rookie: .15 }; // chance to slow-play a monster on flop/turn
+const CBET = { rock: .45, shark: .7, maniac: .85, station: .25, bluffer: .75, rookie: .4 }; // pre-flop raiser bets the flop
 const PRE = { rock: [.12, .06], shark: [.22, .15], maniac: [.65, .4], station: [.6, .03], bluffer: [.38, .22], rookie: [.42, .06] };
 // Personalities: tight (0..1 fold threshold bias), aggr (raise tendency), bluff (bluff freq), sticky (calls too much).
 export const STYLES = {
@@ -33,6 +35,16 @@ export function decide(p, v, rng = Math.random) {
     if (hp <= (raised ? vp * (.35 + s.sticky * .6) : vp) * loosen) return { type: v.toCall ? 'call' : 'check', read: rd };
     return { type: v.toCall ? 'fold' : 'check', read: rd };
   }
+  // Betting lines: remember what this player did earlier in the hand (h.log).
+  const AG = ['raise', 'bet', 'allin'], log = h.log || [];
+  const pfa = [...log].reverse().find(e => e.street === 0 && AG.includes(e.a))?.p === p.id; // last pre-flop raiser
+  const checkedNow = log.some(e => e.p === p.id && e.street === h.street && e.a === 'check');
+  // Slow-play: a monster checks the flop or turn hoping someone else bets (trappy styles do this most).
+  if (st > 1.9 && v.toCall === 0 && h.street < 3 && rng() < (TRAP[p.style] ?? .15)) return { type: 'check', read: 'strong' };
+  // Check-raise: checked a strong hand and someone bet into it.
+  if (checkedNow && v.toCall && st > 1.6 && rng() < .75) return { type: 'raise', to: raiseTo(.9), read: 'strong' };
+  // Continuation bet: the pre-flop raiser keeps the story going on the flop, hit or miss (against 1-2 players).
+  if (pfa && h.street === 1 && v.toCall === 0 && opps <= 2 && rng() < (CBET[p.style] ?? .5)) return { type: 'raise', to: raiseTo(st > 1.3 ? .6 : .45), read: st > 1.35 ? 'strong' : st < 1 ? 'bluff' : 'weak' };
   if (rng() < s.bluff && h.street > 0 && v.toCall === 0) return { type: 'raise', to: raiseTo(.6), read: 'bluff' };
   if (st > 1.9 && rng() < .5 + s.aggr / 2) return { type: rng() < .15 * s.aggr ? 'allin' : 'raise', to: raiseTo(.75 + s.aggr * .5), read };
   if (st > 1.3 && rng() < s.aggr) return { type: 'raise', to: raiseTo(.5), read };
