@@ -153,3 +153,4 @@ button[data-ico]::before{content:'';flex:none;width:1.15em;height:1.15em;backgro
 button.small[data-ico]{gap:5px}
 .menu-art{width:min(22vh,180px);display:block;margin:0 auto 4px;filter:drop-shadow(0 10px 24px #000a)}
 #actions button{white-space:nowrap}
+button.danger{color:#ffb4a0}

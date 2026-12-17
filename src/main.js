@@ -29,7 +29,10 @@ installIcons(); setPortraitProvider(who => view.portrait(who)); window.__view = 
 const SAVE = 'kip-save-v1';
 const fresh = () => ({ stage: 'new', bank: 0, gadgets: {}, active: {}, items: {}, cleared: {}, venues: {}, spills: 0, hubSeen: false, done: false, printer: false, pUp: {}, printAcc: 0, shifts: 0, kip: 500, debt: 0, kipOwes: 0, kipBrokeSeen: false, debtReminded: true });
 let S = load();
-function load() { try { const s = Object.assign(fresh(), JSON.parse(localStorage.getItem(SAVE))); const st = s.venues?.backroom?.stacks; if (st && 'kevin' in st) { st.tanner = st.kevin; delete st.kevin; } return s; } catch { return fresh(); } }
+function load() { try { const s = Object.assign(fresh(), JSON.parse(localStorage.getItem(SAVE))); const st = s.venues?.backroom?.stacks; if (st && 'kevin' in st) { st.tanner = st.kevin; delete st.kevin; }
+  // The tab closed mid-table: bring the chips that were on the table home (as of the last finished hand).
+  if (s.table) { s.bank += s.table.dale || 0; s.kip = (s.kip || 0) + (s.table.kip || 0); s.tableRefund = s.table; s.table = null; }
+  return s; } catch { return fresh(); } }
 function save() { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch {} }
 // ---------- the Dollar Llama: Kip's money printer runs in real time, everywhere, once revealed ----------
 function printerCfg() { let ms = 10000, dale = 0, kip = 1; for (const [id, u] of Object.entries(PRINTER_UPGRADES)) if (S.pUp?.[id]) { if (u.ms) ms = Math.min(ms, u.ms); if (u.kip != null && u.dale >= dale) { dale = u.dale; kip = u.kip; } } return { ms, dale, kip, amt: dale + kip }; }
@@ -396,6 +399,7 @@ async function session(v, opts = {}) {
       }
     }
     for (const p of players) if (!p.isHuman && !p.isKip && p.chips > 0) vs.stacks[p.key] = p.chips;
+    if (!tutorial && !v.freeroll) S.table = { dale: players[0].chips, kip: players.find(p => p.isKip)?.chips || 0 }; // chips at the table, in case the tab closes
     save(); refreshLabels();
     const oppsLeft = players.filter(p => !p.isHuman && !p.isKip && p.chips > 0).length;
     if (tutorial === 1 && handNo >= 1) { tutorial = 2; continue; }
@@ -715,10 +719,11 @@ async function title() {
   return new Promise(res => screen(`<div class="title">ALL IN WITH KIP</div><div class="sub">A janitor. An alien. A very illegal partnership.</div>
     <div class="menu">${S.stage !== 'new' ? '<button data-act="cont">Continue</button>' : ''}<button data-act="new">New Game</button>${DEV ? '<button data-act="cp" class="small">Checkpoints (dev)</button>' : ''}</div>
     <p class="sub" style="font-size:12px;margin-top:30px">Mouse + keyboard · F/C/R/A to act · Space to advance dialogue · F3 shows FPS</p>`,
-    { new: () => { S = fresh(); save(); res(); }, cont: () => res(), cp: async () => { const r = await checkpoints(); if (r) res(r); else res(await title()); } }));
+    { new: async (_, b) => { if (S.stage !== 'new' && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Erase save and start over?'; b.classList.add('danger'); toast('This deletes your current game. Click again to confirm.', 3000); return; } S = fresh(); save(); res(); }, cont: () => res(), cp: async () => { const r = await checkpoints(); if (r) res(r); else res(await title()); } }));
 }
 async function run() {
   bindActions();
+  if (S.tableRefund) { const t = S.tableRefund; delete S.tableRefund; save(); setTimeout(() => toast(`You left a table mid-game. ${money(t.dale)} came home to your bankroll${t.kip ? ` and ${money(t.kip)} to Kip` : ''}.`, 5000), 800); }
   for (;;) {
     const t = await title(); sfx.unlock();
     if (t === 'ending') { setBackdrop('apartment'); await dialog('ending'); await credits(); continue; }
@@ -742,8 +747,8 @@ async function run() {
           await dialog('_live', { overTable: true }); }
         save(); continue;
       }
-      const stake = Math.min(S.bank, v.buyIn * 3); S.bank -= stake; const kipStake = Math.min(S.kip, v.buyIn); S.kip -= kipStake; save();
-      const r = await session(v, { stake, kipStake });
+      const stake = Math.min(S.bank, v.buyIn * 3); S.bank -= stake; const kipStake = Math.min(S.kip, v.buyIn); S.kip -= kipStake;
+      S.table = { dale: stake, kip: kipStake }; save(); const r = await session(v, { stake, kipStake }); S.table = null;
       if (r.outcome === 'caught') {
         await dialog('caught', { overTable: true }); const ok = await escape(v.grind ? 0 : VENUES.indexOf(v));
         if (ok) { S.bank += r.chips; S.kip += r.kipChips; toast('You got away with the chips!', 3000); } else { toast('Security caught you. Your table chips were confiscated.', 3500); }
