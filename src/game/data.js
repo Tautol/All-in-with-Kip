@@ -86,8 +86,8 @@ export const ITEMS = {
 // Gadgets: cost (money), heat per hand while active (scaled by venue security).
 export const GADGETS = {
   position:{ name: 'Position Sense', brain: true, price: 200, heat: 0, desc: 'Kip\'s brain upgrade. The implant shows your table position and adjusts its advice: looser on the button, tighter under the gun.' },
-  glow:    { name: 'Button Glow', brain: true, price: 400, heat: 0, desc: 'Kip\'s recommended button lights up, and the bet slider jumps to his suggested amount.' },
-  sizer:   { name: 'Bet Sizer', brain: true, price: 700, heat: 0, desc: 'Kip suggests exact bet sizes (1/3, 1/2, 2/3, 3/4 pot) and says whether it\'s for value or a bluff.' },
+  glow:    { name: 'Button Glow', brain: true, price: 300, heat: 0, desc: 'Kip\'s recommended button lights up.' },
+  sizer:   { name: 'Bet Sizer', brain: true, price: 700, heat: 0, desc: 'Kip suggests exact bet sizes (1/3, 1/2, 2/3, 3/4 pot), says whether it\'s for value or a bluff, and sets the bet slider to his amount.' },
   reads:   { name: 'Read the Table', brain: true, price: 1200, heat: 0, desc: 'Kip tracks every opponent\'s habits and labels them (Rock, Calling Station, Maniac...). Advice adapts to who you\'re up against.' },
   ranges:  { name: 'Range Vision', brain: true, price: 2500, heat: 0, desc: 'Win chances are calculated against the hands each opponent would realistically play, not random cards. Shows how your starting hand ranks.' },
   ev:      { name: 'EV Coach', brain: true, price: 4000, heat: 0, desc: 'Shows the dollar value of folding, calling and raising, plus a game-theory style mix (e.g. raise 70% / call 30%).' },

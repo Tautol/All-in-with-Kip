@@ -3,7 +3,7 @@
 import { CHARS } from '../game/data.js';
 import { drawAtlas, COLS, ROWS, backIndex } from './cardArt.js';
 import { feltTexture, floorTexture, wallTexture } from './textures.js';
-import { portraitURL, ART_STYLES } from './portraits.js';
+import { portraitURL } from './portraits.js';
 
 // Seat anchors in table units (x right, z down). Index 0 is Dale; chips/cards for 0 use main.js's own fixed slots.
 export const SEAT_POS = [[0, 3.0], [-2.75, 1.45], [-2.75, -1.55], [0, -3.72], [2.75, -1.55], [2.75, 1.45]];
@@ -16,7 +16,6 @@ const ROOM = { backroom: 'backroom', tavern: 'tavern', freeroll: 'tavern', river
 const hex = n => typeof n === 'number' ? '#' + n.toString(16).padStart(6, '0') : n;
 const canvasURL = c => c.toDataURL('image/png');
 
-export function artStyle() { try { return localStorage.getItem('kip-art-style') || 'paint'; } catch { return 'paint'; } }
 
 class Card {
   constructor(el) { this.el = el; this.userData = {}; this._v = false; }
@@ -31,7 +30,7 @@ export class TableView {
     this.chipLayer = host.querySelector('.t2d-chips'); this.cardLayer = host.querySelector('.t2d-cards'); this.seatLayer = host.querySelector('.t2d-seats');
     this.felt.style.backgroundImage = `url(${canvasURL(feltTexture())})`;
     this.sprite = canvasURL(drawAtlas());
-    this.style = artStyle(); this.room = null;
+    this.room = null;
     this.cards = []; this.pool = [];
     for (let i = 0; i < 24; i++) { const el = document.createElement('div'); el.className = 't2d-card'; el.style.display = 'none'; el.style.backgroundImage = `url(${this.sprite})`; this.cardLayer.appendChild(el); this.pool.push(new Card(el)); }
     this.seats = PORTRAIT.map((_, i) => { const d = document.createElement('div'); d.className = 't2d-seat hidden'; d.innerHTML = '<i></i>'; this.seatLayer.appendChild(d); return { el: d, key: null }; });
@@ -39,7 +38,6 @@ export class TableView {
     this.r = { info: { render: { calls: 0, triangles: 0 }, programs: [] } }; // __perf compatibility
     addEventListener('resize', () => this.resize()); this.resize();
     const loop = t => { this.onFrame?.(t); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
-    this.styleSwitch();
   }
   // ---- layout ----
   resize() {
@@ -71,22 +69,19 @@ export class TableView {
     const st = this.seats[i]; st.key = look ? key : null;
     st.el.classList.toggle('hidden', !look); if (!look) return;
     st.el.style.setProperty('--c', CHARS[key]?.color || '#888');
-    st.el.querySelector('i').style.backgroundImage = this.bg(key, this.style);
+    st.el.querySelector('i').style.backgroundImage = `url(${portraitURL(key, CHARS)})`;
   }
   setTurn(i) { if (i === this.highlight) return; this.highlight = i; this.seats.forEach((s, j) => s.el.classList.toggle('turn', j === i)); }
-  // Painted art falls back to the ink drawing underneath (CSS layers) when a painting is missing.
-  bg(key, style) { const u = portraitURL(key, CHARS, style); return style === 'paint' ? `url(${u}), url(${portraitURL(key, CHARS, 'ink')})` : `url(${u})`; }
   async portrait(key) {
-    if (this.style !== 'paint') return portraitURL(key, CHARS, this.style);
-    const u = portraitURL(key, CHARS, 'paint'); const ok = await new Promise(r => { const im = new Image(); im.onload = () => r(true); im.onerror = () => r(false); im.src = u; });
-    return ok ? u : portraitURL(key, CHARS, 'ink');
+    const u = portraitURL(key, CHARS); const ok = await new Promise(r => { const im = new Image(); im.onload = () => r(true); im.onerror = () => r(false); im.src = u; });
+    return ok ? u : null;
   }
   // ---- cards ----
   clearCards() { for (const c of this.pool) c.visible = false; this.cards = []; }
   face(c, id, mat) {
     const i = id === 52 ? this.back ?? 52 : id, col = i % COLS, row = Math.floor(i / COLS);
     c.el.style.backgroundSize = `${COLS * 100}% ${ROWS * 100}%`; c.el.style.backgroundPosition = `${col / (COLS - 1) * 100}% ${row / (ROWS - 1) * 100}%`;
-    c.el.classList.toggle('partner', mat === 'partner'); c.el.classList.toggle('peek', mat === 'peek');
+    c.el.classList.toggle('partner', mat === 'partner'); c.el.classList.toggle('peek', mat === 'peek'); c.el.style.zIndex = mat === 'peek' ? '3' : ''; // a revealed card always sits on top of its pair
   }
   place(c, x, z, ms = 260, delay = 0) {
     const [ix, iz] = c.board ? [x, z] : this.inside(x, z, .3 + CARD_H * c.scale / 2);
@@ -121,14 +116,5 @@ export class TableView {
     });
     this.chipLayer.innerHTML = html;
   }
-  // ---- dev: flip between the three art styles ----
-  styleSwitch() {
-    const b = document.createElement('div'); b.id = 'art-switch';
-    b.innerHTML = '<span>Art</span>' + Object.entries(ART_STYLES).map(([k, n]) => `<button class="small${k === this.style ? ' on' : ''}" data-s="${k}">${n}</button>`).join('');
-    b.onclick = e => { const s = e.target.dataset?.s; if (!s) return; this.style = s; try { localStorage.setItem('kip-art-style', s); } catch {}
-      b.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.s === s));
-      this.seats.forEach(st => st.key && (st.el.querySelector('i').style.backgroundImage = this.bg(st.key, s)));
-      document.body.dataset.art = s; this.onStyle?.(s); };
-    document.body.dataset.art = this.style; document.body.appendChild(b);
-  }
+
 }
