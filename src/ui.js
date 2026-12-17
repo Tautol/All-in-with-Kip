@@ -1,7 +1,6 @@
 import { CHARS } from './game/data.js';
 import { SCENES } from './game/story.js';
-import { playVoice, stopVoice, sfx } from './sfx.js';
-import voManifest from './vo-manifest.json';
+import { sfx } from './sfx.js';
 export const $ = id => document.getElementById(id);
 const CAPTION = { apartment: "Dale's apartment · 11:48 PM", backroom: "Sal's Laundromat · the back room", bathroom: 'Pinewood Office Park · 4th floor men\'s room', river: 'The Delta Belle · somewhere on the Mississippi', ac: 'Boardwalk Royale · Atlantic City', vegas: 'The Meridian · Las Vegas', tavern: "Lucky's Tavern · the corner table" };
 const BG = { apartment: '#2a2320,#0d0b0a', backroom: '#2b3324,#0b0d08', bathroom: '#3b4a4a,#0d1212', river: '#3a2a1a,#0a0c12', ac: '#1a2440,#07070f', vegas: '#40301a,#08070a', tavern: '#3a2614,#0b0806' };
@@ -43,13 +42,12 @@ export function dialog(key, { overTable = false, from = 0, to = Infinity } = {})
     const attach = () => { box.onclick = () => { if (picking) return; sfx.blip(); show(); }; addEventListener('keydown', key_); };
     const detach = () => { removeEventListener('keydown', key_); box.onclick = null; };
     const show = () => {
-      if (i >= end) { box.classList.add('hidden'); stopVoice(); detach(); res(); return; }
+      if (i >= end) { box.classList.add('hidden'); detach(); res(); return; }
       const [who, text, opt] = sc.lines[i]; const c = CHARS[who];
       $('speaker').textContent = c?.name || ''; $('speaker').style.color = c?.color || '#ccc'; $('speaker').dataset.who = who;
       $('line').textContent = text; $('line').style.fontStyle = who === 'narr' ? 'italic' : 'normal';
       portrait(who);
       if (opt?.art && !document.querySelector('#screen .scene-art')) $('screen').insertAdjacentHTML('beforeend', `<img class="scene-art" src="${BASE}${opt.art}" alt="">`); // stays until the backdrop changes
-      const vid = `${key}_${i}`; if (voManifest.includes(vid)) playVoice(`${BASE}audio/vo/${vid}.mp3`, who === 'grey' ? who : null); else stopVoice();
       i++;
       if (opt?.choices) {
         picking = true; box.classList.add('choosing');
