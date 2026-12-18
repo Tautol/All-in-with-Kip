@@ -38,8 +38,10 @@ export async function playHand(players, dealer, blinds, io) {
         if (p.folded || p.allIn || (p.acted && p.bet >= h.currentBet)) continue;
         if (canAct().length === 1 && p.bet >= h.currentBet) { p.acted = true; continue; }
         const toCall = h.currentBet - p.bet;
-        const view = { h, toCall, minTo: Math.min(p.chips + p.bet, h.currentBet + h.minRaise), maxTo: p.chips + p.bet, pot: h.pot, board: h.board, street: h.street };
+        const view = { h, toCall, minTo: Math.min(p.chips + p.bet, h.currentBet + h.minRaise), maxTo: p.chips + p.bet, pot: h.pot, board: h.board, street: h.street,
+          canRaise: p.chips > toCall && seats.some(q => q !== p && !q.folded && !q.allIn) }; // nobody left who could call a raise: no raising
         let a = await io.act(p, view);
+        if ((a.type === 'raise' || a.type === 'allin') && !view.canRaise) a = { type: toCall ? 'call' : 'check' };
         if (a.type === 'check' && toCall > 0) a = { type: 'fold' };
         if (a.type === 'call' && toCall === 0) a = { type: 'check' };
         if (a.type === 'fold') { p.folded = true; }
