@@ -1,7 +1,7 @@
 // Dialogue scenes. Each line: [speaker, text]. 'bg' names a backdrop (gradient + caption).
 export const SCENES = {
   intro: { bg: "apartment", lines: [
-    ["narr", "Dale Hobbs. Forty-one. Night-shift janitor at Pinewood Office Park. Divorced, twice. Same woman."],
+    ["narr", "Dale Hobbs. Twenty-six. Night-shift janitor at Pinewood Office Park. Divorced, twice. Same woman."],
     ["narr", "His apartment has one window. It faces a wall. The listing called it a \"view.\""],
     ["dale", "Rent is due Friday. I have one hundred and eighty dollars."],
     ["dale", "Thursday night. Sal's game. Tonight could be the night it turns around."],
@@ -52,7 +52,7 @@ export const SCENES = {
   ]},
   hub_first: { bg: "apartment", lines: [
     ["kip", "(via implant) THIS IS OUR BASE OF OPERATIONS. IT IS... SMALL. IT SMELLS OF SADNESS AND RAMEN."],
-    ["kip", "BRING ME MONEY AND I WILL BUILD GADGETS IN THE WORKSHOP. THE MAP SHOWS WHERE WE CAN PLAY."],
+    ["kip", "BRING ME MONEY AND I WILL BUILD GADGETS IN THE WORKSHOP. THE TABLES BELOW ARE WHERE WE CAN PLAY."],
     ["kip", "FIRST: REVENGE ON THE ONE CALLED SAL."],
   ]},
   backroom_intro: { bg: "backroom", lines: [
@@ -182,7 +182,7 @@ export const SCENES = {
     ["kip", "SO IS CHEATING AT CARDS, MOP-HOLDER. WE ARE ALREADY IN DEEP. ALSO, THE DOLLAR LLAMA DOES NOT RECOGNIZE THE FEDERAL GOVERNMENT. ONLY THE MIDDLE WAY."],
     ["kip", "SADLY, THE SPACE-BOOKIES OF THE FELT SYNDICATE SHOT IT DURING MY ESCAPE. IT ACCEPTED THIS WITH PERFECT INNER CALM. NOW IT ONLY SPITS ONE-DOLLAR BILLS."],
     ["kip", "ONE EVERY TEN SECONDS. VERY SLOW. VERY GEORGE WASHINGTON."],
-    ["kip", "THE TWO HUNDRED I GAVE YOU WAS THE LAST OF MY STASH. THERE IS NO MORE. I CHECKED. TWICE. I CRIED A LITTLE."],
+    ["kip", "THE TWO HUNDRED CAME OUT OF MY OWN STASH. WHAT IS LEFT PAYS FOR MY SEAT. I CANNOT CHEAT FOR YOU FROM THE PARKING LOT. I CHECKED. I CRIED A LITTLE."],
     ["kip", "THE DOLLAR LLAMA WILL NOT CATCH UP FOR A WHILE. HE IS PATIENT. WE ARE NOT. SO THERE IS ONLY ONE WAY FORWARD."],
     ["kip", "YOU MUST WORK A SHIFT."],
     ["dale", "Not the mop. Anything but the mop."],

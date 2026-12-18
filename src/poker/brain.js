@@ -132,7 +132,7 @@ export function advise(human, v, ctx) {
   if (brain.reads && profs.length) {
     const stations = profs.filter(x => x.prof.label === 'CALLING STATION' || x.prof.label === 'MANIAC').length;
     const aggressor = profs.find(x => x.o.p.hand?.betThisStreet);
-    if (stations === profs.length) { readAdj -= .06; noBluff = true; }
+    if (stations === profs.length && brain.ranges) { readAdj -= .06; noBluff = true; } // without Range Vision the win chance is too rough for thin bets (sims: -11 bb/100)
     if (aggressor && (aggressor.prof.label === 'ROCK' || aggressor.prof.label === 'TIGHT-AGGRESSIVE')) readAdj += .08;
   }
 
@@ -140,6 +140,7 @@ export function advise(human, v, ctx) {
   const pot = v.pot, bb = h.blinds.bb;
   const clampTo = to => Math.min(v.maxTo, Math.max(v.minTo, Math.round(to / Math.max(1, h.blinds.sb)) * Math.max(1, h.blinds.sb)));
   const size = kind => {
+    if (kind === 'shove') return { to: v.maxTo, frac: null, label: 'ALL IN' };
     if (h.street === 0) { const limpers = h.seats.filter(q => q !== human && !q.folded && q.bet === bb).length; return h.currentBet > bb ? { to: clampTo(h.currentBet * 3), frac: null, label: '3× THE RAISE' } : { to: clampTo(bb * 3 + limpers * bb), frac: null, label: limpers ? `3 BIG BLINDS + 1 PER LIMPER` : '3 BIG BLINDS' }; }
     const frac = kind === 'value-big' ? .75 : kind === 'value' ? .66 : kind === 'semi' ? .5 : .33;
     return { to: clampTo(h.currentBet + (pot + v.toCall) * frac), frac, label: { .75: '3/4 POT', .66: '2/3 POT', .5: '1/2 POT', .33: '1/3 POT' }[frac] };
@@ -172,6 +173,24 @@ export function advise(human, v, ctx) {
       else if (hp <= open * .55 && !pricey) { act = { type: 'call' }; why.push(`${top} STARTING HAND. GOOD ENOUGH TO CALL A RAISE, NOT TO RE-RAISE.`); }
       else if (!v.toCall) { act = { type: 'check' }; why.push('CHECKING IS FREE.'); }
       else { act = { type: 'fold' }; why.push(`${top}. SOMEONE RAISED, WHICH MEANS STRENGTH. ${pricey ? 'TOO EXPENSIVE' : 'NOT GOOD ENOUGH'} TO CONTINUE.`); }
+    }
+    // Short stacks: at 12 big blinds or less a small raise commits you anyway. Shove or fold.
+    const effBB = Math.min(human.chips + human.bet, Math.max(0, ...live.map(o => o.p.chips + o.p.bet))) / bb;
+    if (!raised && effBB <= 12 && canRaise && live.length) {
+      const push = Math.min(.5, open * 12 / Math.max(3, effBB));
+      if (hp <= push) { act = { type: 'raise' }; kind = 'shove'; why.length = 0; why.push(`SHORT STACK: ${Math.round(effBB)} BIG BLINDS. ${top} STARTING HAND IS GOOD ENOUGH TO GO ALL IN. A SMALL RAISE WOULD COMMIT YOU ANYWAY, AND A SHOVE MAKES PEOPLE FOLD.`); }
+    }
+    // Facing a big raise or an all-in: weigh your chances against the hands that raiser would do it with, not the chart.
+    const raiser = raised ? live.find(o => o.p.bet === h.currentBet) : null;
+    if (raiser && v.toCall > 0 && (pricey || raiser.p.allIn || effBB <= 12)) {
+      const rp = profs.find(x => x.o === raiser)?.prof, rBB = (raiser.p.chips + raiser.p.bet) / bb;
+      const rr = rBB <= 12 ? .45 : brain.reads && rp?.confident ? Math.max(.06, rp.pfr) : .15;
+      const eqR = equityVs(human.hole, [], [{ known: pk && pk.pid === raiser.p.id ? [pk.card] : [], range: rr }], dead, 600, rng, fut);
+      const nm = (raiser.p.name || 'THEY').split(' (')[0].toUpperCase(), who = rBB <= 12 ? `${nm} IS SHORT AND SHOVES WIDE` : `${nm} RAISES WITH ABOUT THE TOP ${Math.round(rr * 100)}% OF HANDS`;
+      if (eqR >= potOdds * 1.05) {
+        if (effBB <= 12 && canRaise && act.type !== 'raise') { act = { type: 'raise' }; kind = 'shove'; } else if (act.type === 'fold') act = { type: 'call' };
+        why.length = 0; why.push(`${who}. AGAINST THAT YOU WIN ${pctS(eqR)}, AND THE PRICE NEEDS ONLY ${pctS(potOdds)}. ${kind === 'shove' ? 'GO ALL IN.' : 'CALL.'}`);
+      } else if (act.type !== 'fold') { act = { type: 'fold' }; kind = null; why.length = 0; why.push(`${who}. AGAINST THAT YOU WIN ONLY ${pctS(eqR)}, BUT THE PRICE NEEDS ${pctS(potOdds)}. FOLD.`); }
     }
     if (fut.length && live.length) {
       const base = equityVs(human.hole, [], oppSpec, dead, 600, rng), lift = eq / Math.max(.01, base);
@@ -244,7 +263,8 @@ export function advise(human, v, ctx) {
     // It never turns a call into a raise: its one-street model can't see who raises back, and balance sims showed those raises lose money.
     const evOf = t => t === 'fold' ? ev.fold : t === 'raise' ? ev.raise : ev.call, cur = act.type === 'check' ? 'call' : act.type;
     if (!warn && peekWarn < 1 && mix.length) { const top = mix[0][0] === 'bet' ? 'raise' : mix[0][0] === 'check' ? 'call' : mix[0][0];
-      if (top !== cur && !(v.toCall && top === 'raise') && evOf(top) != null && evOf(top) - (evOf(cur) ?? 0) > pot * .1) {
+      // It also never bluffs into players who rarely fold, never talks you out of a value bet, and leaves fold/call to the pot-odds math (all three lost money in sims).
+      if (top !== cur && !(v.toCall && top === 'raise') && !(top === 'raise' && eq < .5 && fe < .4) && !(top === 'call' && cur === 'raise') && top !== 'fold' && cur !== 'fold' && evOf(top) != null && evOf(top) - (evOf(cur) ?? 0) > pot * .1) {
         act = { type: top === 'call' && !v.toCall ? 'check' : top }; const gain = Math.round(evOf(top) - (evOf(cur) ?? 0));
         if (act.type === 'raise' && !kind) kind = eq > .5 ? 'value' : 'bluff';
         why.unshift(act.type === 'raise' && kind === 'bluff' ? `BLUFF: YOU WIN ONLY ${pctS(eq)} IF CALLED, BUT THEY FOLD OFTEN ENOUGH THAT BETTING EARNS ABOUT $${gain} MORE THAN ${cur === 'call' ? (v.toCall ? 'CALLING' : 'CHECKING') : 'FOLDING'}.`
@@ -252,7 +272,11 @@ export function advise(human, v, ctx) {
   }
 
   // Final action, words that match the buttons, and size
-  if (act.type === 'raise') { const sz = size(kind || 'value'); act.to = sz.to; act.size = sz; if (sz.to >= v.maxTo) act = { type: 'allin', size: sz }; }
+  if (act.type === 'raise') { const sz = size(kind || 'value'); act.to = sz.to; act.size = sz;
+    // Don't leave a stub: if a value bet would leave less than about a third of the pot behind, just go all in.
+    const put = sz.to - human.bet, left = human.chips - put;
+    if (h.street > 0 && kind !== 'bluff' && left > 0 && left < (pot + 2 * put) * .35) { act.to = v.maxTo; act.size = { ...sz, label: 'ALL IN' }; why.push('THAT BET WOULD LEAVE YOU ALMOST NOTHING BEHIND. GO ALL IN INSTEAD.'); }
+    if (act.to >= v.maxTo) act = { type: 'allin', size: act.size }; }
   if (act.type === 'call' && v.toCall >= human.chips) act = { type: 'allin' };
   const verb = act.type === 'raise' ? (h.currentBet ? 'raise' : 'bet') : act.type === 'allin' ? 'all in' : act.type;
   const say = brain.sizer && act.to ? `${verb} ${act.to}` : verb;
