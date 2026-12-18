@@ -1,6 +1,6 @@
 ALL IN WITH KIP - CREDITS
 
-Game: [your name / handle here]. Built with Vite (MIT).
+Game by Adam Schulte. Built with Vite (MIT).
 Character portraits painted locally with DreamShaper 8 (CreativeML OpenRAIL-M). Table and cards drawn in code for this game.
 
 Sound effects and music (CC0):

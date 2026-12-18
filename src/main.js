@@ -53,8 +53,8 @@ setInterval(() => {
   const f = $('printer-fill'); if (f) f.style.width = Math.min(100, S.printAcc / c.ms * 100) + '%';
 }, 100);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-// Gameplay settings (persisted). FOLD_DEFAULT is 'fast' for playtesting: set it to 'medium' before publishing.
-const FOLD_DEFAULT = 'fast';
+// Gameplay settings (persisted).
+const FOLD_DEFAULT = 'medium';
 const GKEY = 'kip-gameplay-v1';
 const KEY_DEFAULT = { fold: 'f', call: 'c', raise: 'r', allin: 'a' }; let keyCapture = null;
 const gameplay = Object.assign({ foldSpeed: FOLD_DEFAULT, fast: false, hideKip: false, collapsed: {}, keys: { ...KEY_DEFAULT } }, (() => { try { return JSON.parse(localStorage.getItem(GKEY)) || {}; } catch { return {}; } })());
@@ -770,6 +770,6 @@ async function run() {
 }
 function credits() {
   return new Promise(res => screen(`<div class="title">END OF ACT ONE</div><div class="sub">Dale and Kip will return in <b>The Galaxy Circuit</b>.</div>
-    <p class="sub">Final bankroll: ${money(S.bank)}</p><p class="sub" style="font-size:13px">Made for OpenGame Game Jam #1. Portraits: painted locally with DreamShaper 8 · Sound: Kenney &amp; OpenGameArt (CC0) · Music: ACE-Step</p><div class="menu"><button data-act="ok">Keep playing</button></div>`, { ok: res }));
+    <p class="sub">Final bankroll: ${money(S.bank)}</p><p class="sub" style="font-size:13px">A game by Adam Schulte. Made for OpenGame Game Jam #1. Portraits: painted locally with DreamShaper 8 · Sound: Kenney &amp; OpenGameArt (CC0) · Music: ACE-Step</p><div class="menu"><button data-act="ok">Keep playing</button></div>`, { ok: res }));
 }
 run();
