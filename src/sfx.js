@@ -18,8 +18,10 @@ function ac() {
     sfxBus = ctx.createGain(); sfxBus.gain.value = .6 * fVol(); sfxBus.connect(master); sfxBus.connect(roomSend); voBus = ctx.createGain(); voBus.gain.value = vVol(); voBus.connect(master);
     musicBus = ctx.createGain(); musicBus.gain.value = .25; musicBus.connect(master); loadFiles();
   }
-  if (ctx.state === 'suspended') ctx.resume(); return ctx;
+  wake(); return ctx;
 }
+// Safari can park the context as 'interrupted' (not just 'suspended'): wake it from anything but running/closed.
+function wake() { if (ctx && ctx.state !== 'running' && ctx.state !== 'closed' && !document.hidden) ctx.resume().catch(() => {}); }
 const buffers = {};
 const NAMES = ['chip_stack', 'card_deal', 'card_flip', 'shuffle', 'win_sting', 'lose_sting', 'alarm', 'footsteps_run'];
 function loadFiles() { for (const n of NAMES) fetch(`${BASE}audio/sfx/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).then(b => b && ctx.decodeAudioData(b)).then(b => { if (b) buffers[n] = b; }).catch(() => {}); }
@@ -73,7 +75,7 @@ export function setLoop(channel, name, vol = .25) {
 let duckT; function duck(ms) { if (mGain) { const t = ctx.currentTime, g = mGain.gain; g.cancelScheduledValues(t); g.setTargetAtTime(mBase * mVol() * .15, t, .05); g.setTargetAtTime(mBase * mVol(), t + ms / 1000, .4); } const m = chan.music; if (!m || !m.name) return; m.el.volume = m.vol * mVol() * .15; clearTimeout(duckT); duckT = setTimeout(() => { m.el.volume = m.vol * mVol(); }, ms); }
 // Silence everything when the tab or panel is hidden or closed; resume loops when it comes back.
 function hideAll() { for (const c of Object.values(chan)) c.el.pause(); if (ctx && ctx.state === 'running') ctx.suspend(); }
-function showAll() { if (ctx && ctx.state === 'suspended') ctx.resume(); for (const c of Object.values(chan)) if (c.name) c.el.play().catch(() => {}); }
+function showAll() { wake(); for (const c of Object.values(chan)) if (c.name) c.el.play().catch(() => {}); }
 document.addEventListener('visibilitychange', () => document.hidden ? hideAll() : showAll());
 addEventListener('pagehide', hideAll); addEventListener('blur', () => { if (document.hidden) hideAll(); });
 // Sad shift music: a slow, synthesized A-minor music-box loop on the music bus (respects the music slider).
@@ -109,7 +111,11 @@ export const VEGAS_TAKE = 'vegas_b';
 const STEMMED = { backroom: 'backroom', tavern: 'tavern', freeroll: 'tavern', river: 'riverboat', riverroom: 'riverboat', ac: 'atlantic', acroom: 'atlantic', vegas: VEGAS_TAKE, vegasroom: VEGAS_TAKE };
 const ROOM_OF = { backroom: 'small', tavern: 'small', freeroll: 'small', river: 'boat', riverroom: 'boat', ac: 'hall', acroom: 'hall', vegas: 'hall', vegasroom: 'hall' };
 const decoded = new Map(); // url -> Promise<AudioBuffer>; only the current and tension sets are kept
-const getBuf = url => { if (!decoded.has(url)) decoded.set(url, fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => ctx.decodeAudioData(b)).catch(() => null)); return decoded.get(url); };
+// If a decoder rejects the file, retry once without its ID3 tag (the music files carry one; the effects don't), and say why in the console.
+const noID3 = b => { const u = new Uint8Array(b); return u[0] === 73 && u[1] === 68 && u[2] === 51 ? b.slice(10 + ((u[6] << 21) | (u[7] << 14) | (u[8] << 7) | u[9])) : null; };
+const getBuf = url => { if (!decoded.has(url)) decoded.set(url, fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error('HTTP ' + r.status)))
+  .then(b => { const bare = noID3(b); return ctx.decodeAudioData(b.slice(0)).catch(e => { if (!bare) throw e; console.warn('music decode retry without ID3', url, e); return ctx.decodeAudioData(bare); }); })
+  .catch(e => { console.warn('music failed to load', url, e); decoded.delete(url); return null; })); return decoded.get(url); };
 let mGain = null, mBase = .5, cur = null, tens = null, heatLvl = 0, musicReq = 0;
 function bus() { if (!mGain) { mGain = ctx.createGain(); mGain.gain.value = mBase * mVol(); mGain.connect(master); } return mGain; }
 function startSet(bufs, gains) {
@@ -139,4 +145,4 @@ export async function musicHeat(h) {
   else if (!hot && tens) { fadeOut(tens, 3); tens = null; }
 }
 // Browsers keep audio locked until a gesture; resume on the first one so title music can start.
-addEventListener('pointerdown', () => { if (ctx && ctx.state === 'suspended' && !document.hidden) ctx.resume(); }, { once: false, passive: true });
+for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, wake, { passive: true });
