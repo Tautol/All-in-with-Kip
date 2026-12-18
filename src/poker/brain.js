@@ -263,8 +263,8 @@ export function advise(human, v, ctx) {
     // It never turns a call into a raise: its one-street model can't see who raises back, and balance sims showed those raises lose money.
     const evOf = t => t === 'fold' ? ev.fold : t === 'raise' ? ev.raise : ev.call, cur = act.type === 'check' ? 'call' : act.type;
     if (!warn && peekWarn < 1 && mix.length) { const top = mix[0][0] === 'bet' ? 'raise' : mix[0][0] === 'check' ? 'call' : mix[0][0];
-      // It also never bluffs into players who rarely fold, and never talks you out of a value bet (both lost money in sims).
-      if (top !== cur && !(v.toCall && top === 'raise') && !(top === 'raise' && eq < .5 && fe < .4) && !(top === 'call' && cur === 'raise') && evOf(top) != null && evOf(top) - (evOf(cur) ?? 0) > pot * .1) {
+      // It also never bluffs into players who rarely fold, never talks you out of a value bet, and leaves fold/call to the pot-odds math (all three lost money in sims).
+      if (top !== cur && !(v.toCall && top === 'raise') && !(top === 'raise' && eq < .5 && fe < .4) && !(top === 'call' && cur === 'raise') && top !== 'fold' && cur !== 'fold' && evOf(top) != null && evOf(top) - (evOf(cur) ?? 0) > pot * .1) {
         act = { type: top === 'call' && !v.toCall ? 'check' : top }; const gain = Math.round(evOf(top) - (evOf(cur) ?? 0));
         if (act.type === 'raise' && !kind) kind = eq > .5 ? 'value' : 'bluff';
         why.unshift(act.type === 'raise' && kind === 'bluff' ? `BLUFF: YOU WIN ONLY ${pctS(eq)} IF CALLED, BUT THEY FOLD OFTEN ENOUGH THAT BETTING EARNS ABOUT $${gain} MORE THAN ${cur === 'call' ? (v.toCall ? 'CALLING' : 'CHECKING') : 'FOLDING'}.`
@@ -272,7 +272,11 @@ export function advise(human, v, ctx) {
   }
 
   // Final action, words that match the buttons, and size
-  if (act.type === 'raise') { const sz = size(kind || 'value'); act.to = sz.to; act.size = sz; if (sz.to >= v.maxTo) act = { type: 'allin', size: sz }; }
+  if (act.type === 'raise') { const sz = size(kind || 'value'); act.to = sz.to; act.size = sz;
+    // Don't leave a stub: if a value bet would leave less than about a third of the pot behind, just go all in.
+    const put = sz.to - human.bet, left = human.chips - put;
+    if (h.street > 0 && kind !== 'bluff' && left > 0 && left < (pot + 2 * put) * .35) { act.to = v.maxTo; act.size = { ...sz, label: 'ALL IN' }; why.push('THAT BET WOULD LEAVE YOU ALMOST NOTHING BEHIND. GO ALL IN INSTEAD.'); }
+    if (act.to >= v.maxTo) act = { type: 'allin', size: act.size }; }
   if (act.type === 'call' && v.toCall >= human.chips) act = { type: 'allin' };
   const verb = act.type === 'raise' ? (h.currentBet ? 'raise' : 'bet') : act.type === 'allin' ? 'all in' : act.type;
   const say = brain.sizer && act.to ? `${verb} ${act.to}` : verb;
