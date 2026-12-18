@@ -113,7 +113,7 @@ export function advise(human, v, ctx) {
     if (main < v.pot) { const side = equityVs(human.hole, h.board, oppSpec, dead, 700, rng, fut), mf = main / v.pot; eq = mf * eq + (1 - mf) * side; }
   }
   const potOdds = v.toCall / (v.pot + v.toCall || 1);
-  const canRaise = human.chips > v.toCall;
+  const canRaise = v.canRaise ?? human.chips > v.toCall;
   const f = brain.position && ctx.pos ? ctx.pos.f : 1;
   const why = []; const pctS = x => Math.round(x * 100) + '%';
   const draw = h.board.length && !fut.length ? draws(human.hole, h.board, dead) : null; // with the next card known, outs don't matter: the win chance already knows
@@ -153,7 +153,7 @@ export function advise(human, v, ctx) {
   else if (eq > callBar && canRaise && !v.toCall) { kind = 'value'; act = { type: 'raise' }; why.push(`${pctS(eq)} IS BETTER THAN YOUR FAIR SHARE AGAINST ${nOpp} PLAYER${nOpp > 1 ? 'S' : ''}. A BET GETS PAID BY WORSE HANDS.`); }
   else if (eq >= potOdds * f + Math.max(0, readAdj) && v.toCall) { act = { type: 'call' }; why.push(`YOUR WIN CHANCE (${pctS(eq)}) BEATS YOUR POT ODDS (${pctS(potOdds)}). CALLING MAKES MONEY OVER TIME.`); }
   else if (!v.toCall) {
-    if (draw && draw.outs >= 8 && nOpp <= 2 && canRaise && h.board.length < 5 && !noBluff) { kind = 'semi'; act = { type: 'raise' }; why.push(`YOU HAVE A ${draw.name.toUpperCase()} (${draw.outs} OUTS). BETTING CAN WIN NOW, AND IF CALLED YOU CAN STILL HIT. A SEMI-BLUFF.`); }
+    if (draw && draw.outs >= 8 && nOpp <= 2 && canRaise && h.board.length < 5 && !noBluff) { kind = 'semi'; act = { type: 'raise' }; why.push(`YOU HAVE ${/^[aeiou]/i.test(draw.name) ? 'AN' : 'A'} ${draw.name.toUpperCase()} (${draw.outs} OUTS). BETTING CAN WIN NOW, AND IF CALLED YOU CAN STILL HIT. A SEMI-BLUFF.`); }
     else { act = { type: 'check' }; why.push(`NOT STRONG ENOUGH TO BET (${pctS(eq)}). CHECKING IS FREE.`); }
   } else { act = { type: 'fold' }; why.push(`YOUR WIN CHANCE (${pctS(eq)}) IS BELOW YOUR POT ODDS (${pctS(potOdds)}). CALLING LOSES MONEY OVER TIME.`); }
   // Pre-flop: win chance against random hands undervalues good hands (most opponents fold pre-flop),
@@ -184,12 +184,12 @@ export function advise(human, v, ctx) {
     const raiser = raised ? live.find(o => o.p.bet === h.currentBet) : null;
     if (raiser && v.toCall > 0 && (pricey || raiser.p.allIn || effBB <= 12)) {
       const rp = profs.find(x => x.o === raiser)?.prof, rBB = (raiser.p.chips + raiser.p.bet) / bb;
-      const rr = rBB <= 12 ? .45 : brain.reads && rp?.confident ? Math.max(.06, rp.pfr) : .15;
+      const readR = brain.reads && rp?.confident, rr = rBB <= 12 ? .45 : readR ? Math.max(.06, rp.pfr) : .15;
       const eqR = equityVs(human.hole, [], [{ known: pk && pk.pid === raiser.p.id ? [pk.card] : [], range: rr }], dead, 600, rng, fut);
-      const nm = (raiser.p.name || 'THEY').split(' (')[0].toUpperCase(), who = rBB <= 12 ? `${nm} IS SHORT AND SHOVES WIDE` : `${nm} RAISES WITH ABOUT THE TOP ${Math.round(rr * 100)}% OF HANDS`;
+      const nm = (raiser.p.name || 'THEY').split(' (')[0].toUpperCase(), who = rBB <= 12 ? `${nm} IS SHORT ON CHIPS AND PUSHES WITH ALMOST HALF OF ALL HANDS` : readR ? `FROM WHAT YOU HAVE SEEN, ${nm} RAISES WITH ABOUT THE TOP ${Math.round(rr * 100)}% OF HANDS` : `A RAISE LIKE THIS USUALLY MEANS ABOUT THE TOP 15% OF HANDS`;
       if (eqR >= potOdds * 1.05) {
         if (effBB <= 12 && canRaise && act.type !== 'raise') { act = { type: 'raise' }; kind = 'shove'; } else if (act.type === 'fold') act = { type: 'call' };
-        why.length = 0; why.push(`${who}. AGAINST THAT YOU WIN ${pctS(eqR)}, AND THE PRICE NEEDS ONLY ${pctS(potOdds)}. ${kind === 'shove' ? 'GO ALL IN.' : 'CALL.'}`);
+        why.length = 0; why.push(`${who}. AGAINST THAT YOU WIN ${pctS(eqR)}, AND THE PRICE NEEDS ONLY ${pctS(potOdds)}. ${kind === 'shove' ? 'GO ALL IN.' : act.type === 'raise' ? 'RE-RAISE.' : 'CALL.'}`);
       } else if (act.type !== 'fold') { act = { type: 'fold' }; kind = null; why.length = 0; why.push(`${who}. AGAINST THAT YOU WIN ONLY ${pctS(eqR)}, BUT THE PRICE NEEDS ${pctS(potOdds)}. FOLD.`); }
     }
     if (fut.length && live.length) {
@@ -276,6 +276,10 @@ export function advise(human, v, ctx) {
     // Don't leave a stub: if a value bet would leave less than about a third of the pot behind, just go all in.
     const put = sz.to - human.bet, left = human.chips - put;
     if (h.street > 0 && kind !== 'bluff' && left > 0 && left < (pot + 2 * put) * .35) { act.to = v.maxTo; act.size = { ...sz, label: 'ALL IN' }; why.push('THAT BET WOULD LEAVE YOU ALMOST NOTHING BEHIND. GO ALL IN INSTEAD.'); }
+    // Never bet more than the biggest stack still in can match: the extra only comes back, or (for Kip) lands in front of his own partner.
+    const big = live.reduce((b, o) => (o.p.chips + o.p.bet > (b ? b.p.chips + b.p.bet : -1) ? o : b), null), cover = big ? big.p.chips + big.p.bet : v.maxTo;
+    if (big && act.to > cover && cover <= h.currentBet) { act = { type: v.toCall ? 'call' : 'check' }; kind = null; why.push(v.toCall ? 'THE OTHERS ARE ALL IN. RAISING WINS NOTHING MORE. JUST CALL.' : 'THE OTHERS ARE ALL IN. NOTHING TO BET INTO. CHECK.'); }
+    else if (big && act.to > cover && cover < v.maxTo) { act.to = Math.max(v.minTo, cover); act.size = { ...act.size, label: 'COVERS THEM' }; if (/^THAT BET WOULD LEAVE/.test(why[why.length - 1])) why.pop(); why.push(`$${act.to} PUTS ${(big.p.name || 'THEM').split(' (')[0].toUpperCase()} ALL IN. NOBODY LEFT CAN MATCH MORE.`); }
     if (act.to >= v.maxTo) act = { type: 'allin', size: act.size }; }
   if (act.type === 'call' && v.toCall >= human.chips) act = { type: 'allin' };
   const verb = act.type === 'raise' ? (h.currentBet ? 'raise' : 'bet') : act.type === 'allin' ? 'all in' : act.type;

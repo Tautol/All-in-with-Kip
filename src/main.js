@@ -175,8 +175,9 @@ function askHuman(p, v, opts = {}) {
   const A = $('actions'); A.classList.remove('hidden');
   $('a-fold').disabled = !!opts.noFold || v.toCall === 0;
   $('a-call').textContent = v.toCall ? `Call ${money(Math.min(v.toCall, p.chips))}` : 'Check';
-  const canRaise = p.chips > v.toCall && !opts.noRaise;
+  const canRaise = (v.canRaise ?? p.chips > v.toCall) && !opts.noRaise;
   $('a-raise').disabled = !canRaise; $('raise-amt').disabled = !canRaise;
+  $('a-allin').disabled = !canRaise && p.chips > v.toCall; // everyone else is all in: shoving more does nothing
   $('a-raise').textContent = v.h.currentBet ? 'Raise' : 'Bet';
   const r = $('raise-amt'); r.min = v.minTo; r.max = v.maxTo; r.step = Math.max(1, v.h.blinds.sb);
   r.value = Math.min(v.maxTo, Math.max(v.minTo, Math.round(v.h.currentBet + v.pot * .66))); $('raise-val').textContent = money(r.value);
@@ -220,6 +221,14 @@ function position(p, h) {
 function kipBrain(p, vw) {
   const dale = players[0], h = vw.h, daleIn = !dale.folded, othersIn = h.seats.some(q => q !== p && q !== dale && !q.folded);
   if (daleIn && !othersIn) return partnerDecide(p, vw, dale);
+  // Kip never raises past the biggest stack among the others still in: any more could only end up in front of Dale.
+  const cover = Math.max(0, ...h.seats.filter(q => q !== p && q !== dale && !q.folded).map(q => q.chips + q.bet));
+  const capped = a => (a.type === 'raise' || a.type === 'allin') && daleIn && cover < vw.maxTo && p.chips > vw.toCall
+    ? (cover <= h.currentBet ? { type: 'call' } : { ...a, type: 'raise', to: Math.max(vw.minTo, Math.min(a.type === 'allin' ? vw.maxTo : (a.to ?? vw.minTo), cover)) }) : a;
+  return capped(kipPlay(p, vw, dale, daleIn, othersIn));
+}
+function kipPlay(p, vw, dale, daleIn, othersIn) {
+  const h = vw.h;
   const brain = { position: owned('position'), sizer: owned('sizer'), reads: owned('reads'), ranges: owned('ranges'), ev: owned('ev') };
   const opps = h.seats.filter(q => q !== p && !q.isHuman).map(q => ({ p: q, stats: oppStats[q.id] }));
   const H = advise(p, vw, { opps, kip: daleIn ? dale : null, pos: brain.position ? position(p, h) : null, brain });
