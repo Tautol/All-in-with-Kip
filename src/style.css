@@ -53,6 +53,7 @@ button.on{background:linear-gradient(#5a2b8a,#311552);border-color:#c48bff;color
 #audio-panel{position:absolute;bottom:52px;right:14px;z-index:8;background:#0b0d12f2;border:1px solid #c9a24a88;border-radius:12px;padding:12px 14px;width:330px;max-height:78vh;display:flex;flex-direction:column}#audio-panel .tbody{overflow-y:auto;min-height:0}
 #audio-panel .ahdr{font-weight:bold;color:#ffd98a;margin-bottom:8px}#audio-panel .arow{display:flex;align-items:center;gap:10px;margin:8px 0}
 #audio-panel .arow span{width:56px;font-size:14px}#audio-panel input{flex:1}#audio-panel .row{justify-content:flex-end;margin-top:4px}
+#audio-panel .arow.muted input{opacity:.3}#audio-panel .mtag{display:block;font-size:10px;letter-spacing:.08em;color:#f08a6c}#audio-panel .arow.muted button{border-color:#f08a6c;color:#ffc2ad}
 #audio-panel [data-m]{min-width:68px}
 
 #history{margin-top:6px;width:230px;max-height:190px;overflow-y:scroll;scrollbar-width:thin;scrollbar-color:#ffd98a88 #0004;font-size:12px;line-height:1.45;background:#0008;border-radius:8px;padding:4px 8px;pointer-events:auto}#history:empty{display:none}#history .st{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#ffd98a;opacity:.8;margin-top:3px}
