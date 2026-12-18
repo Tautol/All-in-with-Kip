@@ -720,7 +720,7 @@ async function title() {
   view.setTheme({ felt: 0x1d3a2a, rail: 0x2a1a10, bg: 0x0d0f14 });
   return new Promise(res => screen(`<div class="title">ALL IN WITH KIP</div><div class="sub">A janitor. An alien. A very illegal partnership.</div>
     <div class="menu">${S.stage !== 'new' ? '<button data-act="cont">Continue</button>' : ''}<button data-act="new">New Game</button>${DEV ? '<button data-act="cp" class="small">Checkpoints (dev)</button>' : ''}</div>
-    <p class="sub" style="font-size:12px;margin-top:30px">Mouse + keyboard · F/C/R/A to act · Space to advance dialogue · F3 shows FPS</p>`,
+    <p class="sub" style="font-size:12px;margin-top:30px">Mouse + keyboard · F/C/R/A to act · Space to advance dialogue</p>`,
     { new: async (_, b) => { if (S.stage !== 'new' && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Erase save and start over?'; b.classList.add('danger'); toast('This deletes your current game. Click again to confirm.', 3000); return; } S = fresh(); save(); res(); }, cont: () => res(), cp: async () => { const r = await checkpoints(); if (r) res(r); else res(await title()); } }));
 }
 async function run() {
