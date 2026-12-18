@@ -15,6 +15,10 @@ const CARD_W = .64, CARD_H = .9;
 const ROOM = { backroom: 'backroom', tavern: 'tavern', freeroll: 'tavern', river: 'river', riverroom: 'river', ac: 'ac', acroom: 'ac', vegas: 'vegas', vegasroom: 'vegas' };
 const hex = n => typeof n === 'number' ? '#' + n.toString(16).padStart(6, '0') : n;
 const canvasURL = c => c.toDataURL('image/png');
+// Floor + wall art per room, drawn once per session (drawing + PNG encoding costs 150-500 ms, so never redo it).
+const roomArt = new Map();
+const roomURLs = room => { if (!roomArt.has(room)) roomArt.set(room, [canvasURL(floorTexture(room)), canvasURL(wallTexture(room))]); return roomArt.get(room); };
+const idle = cb => (window.requestIdleCallback || (f => setTimeout(f, 300)))(cb, { timeout: 3000 });
 
 
 class Card {
@@ -62,7 +66,13 @@ export class TableView {
     const s = this.host.style; s.setProperty('--felt', hex(t.felt)); s.setProperty('--rail', hex(t.rail)); s.setProperty('--bg', hex(t.bg)); s.setProperty('--lamp', hex(t.light ?? 0xffe2b0));
     const room = ROOM[venueId] || 'default';
     this.back = backIndex(room); // each venue has its own card back
-    if (room !== this.room) { this.room = room; s.setProperty('--floor', `url(${canvasURL(floorTexture(room))})`); s.setProperty('--wall', `url(${canvasURL(wallTexture(room))})`); }
+    if (room !== this.room) { this.room = room; const [floor, wall] = roomURLs(room); s.setProperty('--floor', `url(${floor})`); s.setProperty('--wall', `url(${wall})`); }
+  }
+  // Draw the rooms of these venues ahead of time, one per idle moment, so opening a table doesn't hitch.
+  prewarm(venueIds) {
+    const todo = [...new Set(venueIds.map(id => ROOM[id] || 'default'))].filter(r => !roomArt.has(r));
+    const step = () => { const r = todo.shift(); if (!r) return; roomURLs(r); if (todo.length) idle(step); };
+    if (todo.length) idle(step);
   }
   // ---- seats ----
   setFigure(i, look, key) {

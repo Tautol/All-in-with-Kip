@@ -520,6 +520,7 @@ function escape(level) {
 async function hub() {
   view.setTheme({ felt: 0x1d3a2a, rail: 0x2a1a10, bg: 0x0d0f14 }); for (let i = 0; i < 6; i++) view.setFigure(i, null); view.clearCards(); view.setChips([]);
   $('hud').classList.add('hidden'); $('labels').innerHTML = ''; setLoop('amb', 'sfx/apartment_rain_loop', .2); setMusic('apartment', .4);
+  view.prewarm(VENUES.filter(v => !v.needs || S.items[v.needs]).map(v => v.id)); // draw table rooms while the player reads the menu
   if (!S.hubSeen) { S.hubSeen = true; save(); setBackdrop('apartment'); await dialog('hub_first'); }
   // "Stuck" = can't afford the next story table you're allowed to play. Unlocks the printer reveal and Work a Shift.
   const nextNeed = () => { const open = VENUES.filter(v => !v.grind && !v.freeroll && !S.cleared[v.id] && (!v.needs || S.items[v.needs])); return open.length ? Math.min(...open.map(v => v.buyIn)) : VENUES[0].buyIn; };
