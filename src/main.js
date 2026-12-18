@@ -770,6 +770,6 @@ async function run() {
 }
 function credits() {
   return new Promise(res => screen(`<div class="title">END OF ACT ONE</div><div class="sub">Dale and Kip will return in <b>The Galaxy Circuit</b>.</div>
-    <p class="sub">Final bankroll: ${money(S.bank)}</p><p class="sub" style="font-size:13px">Made for OpenGame Game Jam #1. Portraits: painted locally with DreamShaper 8 · Sound: Kenney &amp; OpenGameArt (CC0) · Music: ACE-Step</p><div class="menu"><button data-act="ok">Keep playing</button></div>`, { ok: res }));
+    <p class="sub">Final bankroll: ${money(S.bank)}</p><p class="sub" style="font-size:13px">A game by Adam Schulte. Made for OpenGame Game Jam #1. Portraits: painted locally with DreamShaper 8 · Sound: Kenney &amp; OpenGameArt (CC0) · Music: ACE-Step</p><div class="menu"><button data-act="ok">Keep playing</button></div>`, { ok: res }));
 }
 run();
