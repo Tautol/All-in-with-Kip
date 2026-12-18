@@ -2,7 +2,7 @@
 const BASE = import.meta.env.BASE_URL;
 // Player audio settings (persisted). Music covers music + ambience loops; voice covers dialogue.
 const AKEY = 'kip-audio-v1';
-export const audio = Object.assign({ music: .8, voice: 1, sfx: 1, musicMuted: false, voiceMuted: false, sfxMuted: false }, (() => { try { return JSON.parse(localStorage.getItem(AKEY)) || {}; } catch { return {}; } })());
+export const audio = Object.assign({ music: 1, voice: 1, sfx: .8, musicMuted: false, voiceMuted: false, sfxMuted: false }, (() => { try { return JSON.parse(localStorage.getItem(AKEY)) || {}; } catch { return {}; } })());
 const mVol = () => audio.musicMuted ? 0 : audio.music, vVol = () => audio.voiceMuted ? 0 : audio.voice, fVol = () => audio.sfxMuted ? 0 : audio.sfx;
 export function setAudio(k, v) { audio[k] = v; try { localStorage.setItem(AKEY, JSON.stringify(audio)); } catch {} applyAudio(); }
 function applyAudio() { for (const c of Object.values(chan)) if (c.name) c.el.volume = c.vol * mVol(); if (voBus) voBus.gain.value = vVol(); if (sfxBus) sfxBus.gain.value = .6 * fVol(); if (mGain) mGain.gain.value = mBase * mVol(); }
