@@ -53,8 +53,8 @@ setInterval(() => {
   const f = $('printer-fill'); if (f) f.style.width = Math.min(100, S.printAcc / c.ms * 100) + '%';
 }, 100);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-// Gameplay settings (persisted). FOLD_DEFAULT is 'fast' for playtesting: set it to 'medium' before publishing.
-const FOLD_DEFAULT = 'fast';
+// Gameplay settings (persisted).
+const FOLD_DEFAULT = 'medium';
 const GKEY = 'kip-gameplay-v1';
 const KEY_DEFAULT = { fold: 'f', call: 'c', raise: 'r', allin: 'a' }; let keyCapture = null;
 const gameplay = Object.assign({ foldSpeed: FOLD_DEFAULT, fast: false, hideKip: false, collapsed: {}, keys: { ...KEY_DEFAULT } }, (() => { try { return JSON.parse(localStorage.getItem(GKEY)) || {}; } catch { return {}; } })());
