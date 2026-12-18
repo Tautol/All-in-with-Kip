@@ -113,9 +113,12 @@ const ROOM_OF = { backroom: 'small', tavern: 'small', freeroll: 'small', river: 
 const decoded = new Map(); // url -> Promise<AudioBuffer>; only the current and tension sets are kept
 // If a decoder rejects the file, retry once without its ID3 tag (the music files carry one; the effects don't), and say why in the console.
 const noID3 = b => { const u = new Uint8Array(b); return u[0] === 73 && u[1] === 68 && u[2] === 51 ? b.slice(10 + ((u[6] << 21) | (u[7] << 14) | (u[8] << 7) | u[9])) : null; };
-const getBuf = url => { if (!decoded.has(url)) decoded.set(url, fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error('HTTP ' + r.status)))
-  .then(b => { const bare = noID3(b); return ctx.decodeAudioData(b.slice(0)).catch(e => { if (!bare) throw e; console.warn('music decode retry without ID3', url, e); return ctx.decodeAudioData(bare); }); })
-  .catch(e => { console.warn('music failed to load', url, e); decoded.delete(url); return null; })); return decoded.get(url); };
+const diag = new Map(); // url -> load status, shown in the Audio menu with ?dev
+export const audioDiag = () => `engine: ${ctx ? ctx.state : 'not started'} · effects files ${Object.keys(buffers).length}/${NAMES.length} · music: ${cur ? cur.name : 'none'} · music bus ${mGain ? mGain.gain.value.toFixed(2) : '-'}\n` + [...diag].map(([u, st]) => `${u.split('/').pop()}: ${st}`).join('\n');
+const getBuf = url => { if (!decoded.has(url)) diag.set(url, 'loading'); if (!decoded.has(url)) decoded.set(url, fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error('HTTP ' + r.status)))
+  .then(b => { const bare = noID3(b); return ctx.decodeAudioData(b.slice(0)).catch(e => { if (!bare) throw e; console.warn('music decode retry without ID3', url, e); diag.set(url, `retrying without ID3 (${e && e.name})`); return ctx.decodeAudioData(bare); }); })
+  .then(b => { diag.set(url, `ok ${b.duration.toFixed(1)}s`); return b; })
+  .catch(e => { console.warn('music failed to load', url, e); diag.set(url, `FAILED ${e && (e.name || '')} ${e && (e.message || e)}`); decoded.delete(url); return null; })); return decoded.get(url); };
 let mGain = null, mBase = .5, cur = null, tens = null, heatLvl = 0, musicReq = 0;
 function bus() { if (!mGain) { mGain = ctx.createGain(); mGain.gain.value = mBase * mVol(); mGain.connect(master); } return mGain; }
 function startSet(bufs, gains) {

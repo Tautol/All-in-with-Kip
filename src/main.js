@@ -22,7 +22,7 @@ const pickOne = a => Array.isArray(a) ? a[Math.floor(Math.random() * a.length)] 
 const barkFor = (p, kind) => p.reg ? pickOne(kind === 'win' ? REG_WIN : REG_BUST) : pickOne(BARKS[p.key]?.[kind]);
 import { $, dialog, toast, screen, setBackdrop, hideScreen, money, setPortraitProvider } from './ui.js';
 import { installIcons } from './icons.js';
-import { sfx, setLoop, audio, setAudio, sadMusic, setMusic, musicHeat } from './sfx.js';
+import { sfx, setLoop, audio, setAudio, sadMusic, setMusic, musicHeat, audioDiag } from './sfx.js';
 
 const view = new TableView($('gl'));
 installIcons(); setPortraitProvider(who => view.portrait(who)); window.__view = view;
@@ -688,7 +688,7 @@ function audioMenu() {
   const draw = () => {
     const tabs = [['audio', 'Audio'], ['ranks', 'Hand ranks'], ['gameplay', 'Gameplay'], ['controls', 'Controls']].map(([k, l]) => `<button class="small tab${tab === k ? ' on' : ''}" data-tab="${k}">${l}</button>`).join('');
     let body = '';
-    if (tab === 'audio') body = `${row('music', 'Music')}${row('sfx', 'Effects')}`;
+    if (tab === 'audio') body = `${row('music', 'Music')}${row('sfx', 'Effects')}` + (DEV ? `<pre id="adiag" style="font-size:11px;opacity:.75;white-space:pre-wrap;margin-top:8px">${audioDiag()}</pre>` : '');
     if (tab === 'gameplay') body = `<div class="glbl">NPC speed after you fold</div>${seg('foldSpeed', [['slow', 'Slow'], ['medium', 'Medium'], ['fast', 'Fast']])}
       <div class="glbl">Overall table speed</div>${seg('fast', [[false, 'Normal'], [true, 'Fast']])}
       <div class="glbl">Kip's messages in the implant</div>${seg('hideKip', [[false, 'Show'], [true, 'Hide']])}
@@ -717,6 +717,7 @@ function audioMenu() {
 audioMenu();
 
 // ---------- main flow ----------
+if (DEV) setInterval(() => { const e = document.getElementById('adiag'); if (e) e.textContent = audioDiag(); }, 1000); // live audio status in the Audio menu
 // ---------- dev checkpoints (playtest only: set DEV = false before publishing) ----------
 function checkpoints() {
   return new Promise(res => {
