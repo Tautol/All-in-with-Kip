@@ -683,7 +683,7 @@ function audioMenu() {
   const pnl = document.createElement('div'); pnl.id = 'audio-panel'; pnl.className = 'hidden';
   const ranks = ranksEl;
   let tab = 'audio';
-  const row = (k, label) => `<div class="arow"><span>${label}</span><input type="range" min="0" max="1" step="0.05" data-k="${k}" value="${audio[k]}"><button class="small" data-m="${k}Muted">${audio[k + 'Muted'] ? 'Unmute' : 'Mute'}</button></div>`;
+  const row = (k, label) => `<div class="arow${audio[k + 'Muted'] ? ' muted' : ''}"><span>${label}${audio[k + 'Muted'] ? ' <b class="mtag">MUTED</b>' : ''}</span><input type="range" min="0" max="1" step="0.05" data-k="${k}" value="${audio[k]}"><button class="small" data-m="${k}Muted">${audio[k + 'Muted'] ? 'Unmute' : 'Mute'}</button></div>`;
   const seg = (key, opts) => `<div class="seg">${opts.map(([v, l]) => `<button class="small${gameplay[key] === v ? ' on' : ''}" data-g="${key}" data-v="${v}">${l}</button>`).join('')}</div>`;
   const draw = () => {
     const tabs = [['audio', 'Audio'], ['ranks', 'Hand ranks'], ['gameplay', 'Gameplay'], ['controls', 'Controls']].map(([k, l]) => `<button class="small tab${tab === k ? ' on' : ''}" data-tab="${k}">${l}</button>`).join('');
