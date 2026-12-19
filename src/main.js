@@ -240,7 +240,7 @@ function kipPlay(p, vw, dale, daleIn, othersIn) {
 // ---------- the implant ----------
 let peek = null; // {pid, card}
 // Collapsible implant sections: every text block gets a header the player can click to fold it away (remembered).
-const SHUT_DEFAULT = {}; // every implant section starts expanded (Adam 12-18) const isShut = k => gameplay.collapsed[k] ?? !!SHUT_DEFAULT[k];
+const SHUT_DEFAULT = {}; const isShut = k => gameplay.collapsed[k] ?? !!SHUT_DEFAULT[k]; // every implant section starts expanded (Adam 12-18)
 const sec = (key, head, body, cls = '', hcls = '') => `<div class="isec${isShut(key) ? ' shut' : ''}" data-sec="${key}"><div class="ish ${hcls}"><span class="tw">▾</span> ${head}</div><div class="isb ${cls}">${body}</div></div>`;
 $('implant-body').addEventListener('click', e => { const hd = e.target.closest('.ish'); if (!hd) return; const k = hd.parentElement.dataset.sec; gameplay.collapsed[k] = !isShut(k); saveGameplay(); document.querySelectorAll(`.isec[data-sec="${k}"]`).forEach(x => x.classList.toggle('shut', isShut(k))); });
 // The whole implant folds down to its title bar (which then shows just the recommendation).
